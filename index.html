@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Honors Math 1 Spring Pacing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@500&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky header with status, two views (calendar / day by day), all data from the published Google Sheet */
+:root{
+  --bg:#f5f7f9; --surface:#ffffff; --ink:#15222c; --muted:#5a6a77; --line:#d8e0e7;
+  --accent:#2b6f9f; --accent-soft:#e2eff8;
+  --ok:#2c7a4b; --ok-soft:#e3f3e9; --warn:#985c00; --warn-soft:#fbf0dc; --crit:#b3261e; --crit-soft:#fbe5e3;
+  --hatch:#e8ecf0; --ts:68%; --tl:94%; --cs:52%; --cl:38%;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Public Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0e151b; --surface:#151f28; --ink:#e3eaf0; --muted:#92a2b0; --line:#283642;
+  --accent:#7db8e3; --accent-soft:#18293a;
+  --ok:#6fc595; --ok-soft:#14291e; --warn:#e7a64c; --warn-soft:#2c2112; --crit:#f2867d; --crit-soft:#331816;
+  --hatch:#1b2630; --ts:28%; --tl:19%; --cs:62%; --cl:72%; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;flex-direction:column;gap:10px;padding-block:14px 0}
+.titlerow{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px}
+h1{font:700 1.45rem/1.15 var(--f-display);margin:0;text-wrap:balance}
+h1 small{display:block;font:600 .72rem/1.4 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.stats{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--ink);text-decoration:none}
+.pill b{font-family:var(--f-mono);font-weight:500}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.crit{background:var(--crit-soft);color:var(--crit)}
+a.pill:hover{text-decoration:underline}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{padding:8px 12px;text-decoration:none;color:var(--muted);font-weight:600;font-size:.9rem;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a[aria-current="page"]{color:var(--ink);border-color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding-block:20px 60px}
+.lede{color:var(--muted);margin:0 0 16px;max-width:70ch;font-size:.92rem}
+.banner{margin:0 0 16px;padding:10px 14px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:.88rem}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:.85em}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;font-weight:600;font-size:.88rem;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.u{--h:210}
+.uchip{display:inline-block;font:500 .7rem/1 var(--f-mono);padding:3px 5px;border-radius:4px;background:hsl(var(--h) var(--cs) var(--cl));color:var(--surface)}
+.kb{display:inline-block;font:600 .62rem/1 var(--f-body);letter-spacing:.07em;text-transform:uppercase;padding:3px 5px;border-radius:4px;border:1px solid currentColor;color:hsl(var(--h) var(--cs) var(--cl))}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:18px;font-size:.82rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.months{display:grid;gap:28px}
+.month h2{font:700 1.1rem var(--f-display);margin:0 0 8px;scroll-margin-top:130px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.dow{font:600 .7rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 4px}
+.cell{min-height:92px;border-radius:8px;padding:6px 7px;display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);min-width:0;font-size:.8rem;line-height:1.3}
+.cell.blank{background:transparent;border-style:dashed;opacity:.45}
+.cell .cd{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.cell .dn{font:500 .78rem var(--f-mono);color:var(--muted)}
+.cell .ct{overflow-wrap:anywhere}
+.cell.k-lesson{background:hsl(var(--h) var(--ts) var(--tl));border-color:transparent}
+.cell.k-lesson .ref{font-weight:600}
+.cell.is-test{box-shadow:inset 0 0 0 2px hsl(var(--h) var(--cs) var(--cl))}
+.cell.is-test .ct,.cell.is-modeling .ct,.cell.is-checkpoint .ct{font-weight:600}
+.cell.k-event{background:var(--accent-soft);border-color:transparent;font-weight:600}
+.cell.k-off{background:repeating-linear-gradient(135deg,var(--hatch) 0 6px,transparent 6px 12px);color:var(--muted)}
+.cell.k-filler{border-style:dashed;color:var(--muted)}
+.cell .note{align-self:flex-start;font:600 .64rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--warn);background:var(--warn-soft);padding:2px 5px;border-radius:4px}
+.cell.today{outline:3px solid var(--accent);outline-offset:1px}
+.cell.today .dn::after{content:" today";font-family:var(--f-body);font-weight:600;color:var(--accent)}
+.cell.past{opacity:.6}
+@media (max-width:640px){.cell{min-height:74px;font-size:.7rem;padding:4px}.cell .ref,.cell .kb,.cell.today .dn::after{display:none}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools .sp{flex:1}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+thead th{font:600 .72rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+tr.runhead td{background:hsl(var(--h) var(--ts) var(--tl));font-weight:600;border-left:4px solid hsl(var(--h) var(--cs) var(--cl))}
+tr.runhead .meta{font-weight:400;color:var(--muted);margin-left:8px}
+tr.r-event td{background:var(--accent-soft);font-weight:600}
+tr.r-off td{color:var(--muted);background:repeating-linear-gradient(135deg,var(--hatch) 0 6px,transparent 6px 12px)}
+tr.r-filler td{color:var(--muted);font-style:italic}
+tr.r-test td.pace{font-weight:700}
+tr.today td{box-shadow:inset 0 2px 0 var(--accent),inset 0 -2px 0 var(--accent)}
+td.nowrap{white-space:nowrap}
+.overflowbox{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--crit-soft);color:var(--crit)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:.88rem;max-width:calc(100vw - 32px)}
+footer{color:var(--muted);font-size:.8rem;padding-block:0 30px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+"use strict";
+/* ===== SETTINGS =====
+   SHEET_PUB_URL: the link from File > Share > Publish to web (entire document, Web page).
+   SHEET_EDIT_URL: the normal link to the Google Sheet, shown to teachers only. */
+var SHEET_PUB_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vQHc1ksbEyl_uKNLTieCOMIdBjTDxNAov8YOddMm3iiM3NSnf75tuSk0a-LaWKAjb1VTV1tlqyOoeeS/pubhtml";
+var SHEET_EDIT_URL="https://docs.google.com/spreadsheets/d/1V0GDajp5f44dTLkbM6FWXsNOgj6NHeaYCxL5kyqWuJ0/edit";
+var GIDS={lessons:0,off:200,events:300,notes:400,settings:500,units:600};
+/* Saved copy, used only if the Sheet can't be reached. */
+var SNAPSHOT={"start":"2027-01-25","lastDay":"2027-06-02","filler":"Flex Day (Cumulative Review)","units":[{"id":"1","name":"One-Variable Statistics","h":210},{"id":"2","name":"Linear Equations & Inequalities","h":25},{"id":"3","name":"Linear Graphs & Systems","h":265},{"id":"4","name":"Two-Variable Statistics","h":160},{"id":"5","name":"Functions","h":335},{"id":"6","name":"Exponential Functions","h":45},{"id":"7","name":"Introduction to Quadratic Functions","h":115},{"id":"8","name":"Quadratic Equations","h":295},{"id":"9","name":"Sequences","h":185}],"off":[{"from":"2027-02-15","to":"2027-02-15","label":"Presidents' Day"},{"from":"2027-03-25","to":"2027-04-02","label":"Spring Break"},{"from":"2027-05-31","to":"2027-05-31","label":"Memorial Day"}],"events":[{"date":"2027-02-24","label":"Flex Day"},{"date":"2027-02-25","label":"ACT Day"},{"date":"2027-03-22","label":"Flex Day"},{"date":"2027-03-23","label":"Midterm"},{"date":"2027-04-05","label":"Benchmark"},{"date":"2027-04-06","label":"Benchmark"},{"date":"2027-06-03","label":"Semester Exams"}],"notes":[{"date":"2027-02-24","text":"Early release"},{"date":"2027-04-28","text":"Early release"}],"lessons":[{"u":"1","k":"lesson","r":"Lesson 1","t":"Welcome to Math 1!"},{"u":"1","k":"lesson","r":"Lesson 2","t":"Building a Math Community"},{"u":"2","k":"lesson","r":"Lesson 1","t":"Planning a Pizza Party"},{"u":"2","k":"lesson","r":"Lesson 2","t":"Writing Equations"},{"u":"2","k":"lesson","r":"Lesson 3","t":"Equivalent Equations"},{"u":"2","k":"lesson","r":"Lesson 4","t":"Creating and Solving Equations"},{"u":"2","k":"checkpoint","r":"Lesson 5","t":"Checkpoint & Small-Group Instruction"},{"u":"2","k":"lesson","r":"Lesson 6","t":"Which Variable to Solve For?"},{"u":"2","k":"modeling","r":"Lesson 7","t":"Mathematical Modeling (Req'd)"},{"u":"2","k":"lesson","r":"Lesson 8","t":"Creating and Solving Inequalities"},{"u":"2","k":"test","r":"","t":"Unit 2 Test & PT Lesson"},{"u":"3","k":"lesson","r":"Lesson 1","t":"Equations and Their Graphs"},{"u":"3","k":"lesson","r":"Lesson 2","t":"Connecting Equations to Graphs"},{"u":"3","k":"lesson","r":"Lesson 3","t":"Equations of Lines"},{"u":"3","k":"lesson","r":"Lesson 5","t":"Writing and Solving Systems of Equations"},{"u":"3","k":"lesson","r":"Lesson 6","t":"Solving Systems by Elimination"},{"u":"3","k":"lesson","r":"Lesson 7","t":"Systems of Linear Equations"},{"u":"3","k":"checkpoint","r":"Lesson 8","t":"Checkpoint / Midpoint"},{"u":"3","k":"lesson","r":"Lesson 9","t":"Graphing Linear Inequalities"},{"u":"3","k":"lesson","r":"Lesson 10","t":"Inequalities in Two Variables"},{"u":"3","k":"lesson","r":"Lesson 11","t":"Modeling with Systems of Inequalities"},{"u":"3","k":"lesson","r":"Lesson 4","t":"Perimeter and Area in the Coordinate Plane"},{"u":"3","k":"test","r":"","t":"Unit 3 Test & PT Lesson"},{"u":"9","k":"lesson","r":"Lesson 1","t":"Arithmetic Sequences Intro"},{"u":"9","k":"lesson","r":"Lesson 2","t":"Arithmetic Sequences"},{"u":"1","k":"lesson","r":"Lesson 3","t":"A Gallery of Data"},{"u":"1","k":"lesson","r":"Lesson 4","t":"Standard Deviation"},{"u":"1","k":"checkpoint","r":"Lesson 5","t":"Checkpoint & Small-Group Instruction"},{"u":"1","k":"lesson","r":"Lesson 6","t":"Interpreting Data Sets"},{"u":"1","k":"lesson","r":"Lesson 7","t":"Comparing Data Sets"},{"u":"1","k":"test","r":"","t":"Unit 1 Test & PT Lesson"},{"u":"4","k":"lesson","r":"Lesson 1","t":"Describing Scatter Plots"},{"u":"4","k":"lesson","r":"Lesson 2","t":"Linear Models"},{"u":"4","k":"lesson","r":"Lesson 3","t":"Residuals and Causal Relationships"},{"u":"4","k":"modeling","r":"Lesson 4","t":"Mathematical Modeling (Req'd)"},{"u":"4","k":"test","r":"","t":"Unit 4 Test & PT Lesson"},{"u":"5","k":"lesson","r":"Lesson 1","t":"Describing & Graphing Situations"},{"u":"5","k":"lesson","r":"Lesson 2","t":"Interpreting & Using Function Notation"},{"u":"5","k":"lesson","r":"Lesson 3","t":"Features of Graphs & Average Rate of Change"},{"u":"5","k":"checkpoint","r":"Lesson 4","t":"Checkpoint & Small-Group Instruction"},{"u":"5","k":"optional","r":"Lesson 5","t":"Comparing Graphs (Optional)"},{"u":"5","k":"lesson","r":"Lesson 6","t":"Domain and Range"},{"u":"5","k":"test","r":"","t":"Unit 5 Test & PT Lesson"},{"u":"6","k":"lesson","r":"Lesson 1","t":"Properties of Exponents"},{"u":"6","k":"lesson","r":"Lesson 2","t":"Growing and Growing"},{"u":"6","k":"lesson","r":"Lesson 3","t":"Growth and Decay"},{"u":"6","k":"lesson","r":"Lesson 4","t":"Visualizing Decay"},{"u":"6","k":"checkpoint","r":"Lesson 5","t":"Checkpoint & Small-Group Instruction"},{"u":"6","k":"lesson","r":"Lesson 6","t":"Exponential Situations as Functions"},{"u":"6","k":"lesson","r":"Lesson 7","t":"Reasoning about Exponential Graphs"},{"u":"6","k":"lesson","r":"Lesson 8","t":"Interpreting Rates: Percent Change"},{"u":"6","k":"lesson","r":"Lesson 9","t":"Modeling with Exponentials"},{"u":"6","k":"modeling","r":"Lesson 10","t":"Mathematical Modeling (Req'd)"},{"u":"6","k":"test","r":"","t":"Unit 6 Test & PT Lesson"},{"u":"9","k":"lesson","r":"","t":"Geometric Sequences"},{"u":"7","k":"lesson","r":"Lesson 1","t":"A Different Kind of Change"},{"u":"7","k":"lesson","r":"Lesson 2","t":"Comparing Quadratics & Exponentials"},{"u":"7","k":"lesson","r":"Lesson 3","t":"Building Quadratic Functions"},{"u":"7","k":"lesson","r":"Lesson 4","t":"Standard and Factored Form"},{"u":"7","k":"checkpoint","r":"Lesson 5","t":"Checkpoint & Small-Group Instruction"},{"u":"7","k":"lesson","r":"Lesson 6","t":"Graphs of Functions"},{"u":"7","k":"lesson","r":"Lesson 7","t":"Graphing the Standard Form"},{"u":"7","k":"test","r":"","t":"Unit 7 Test & PT Lesson"},{"u":"8","k":"lesson","r":"Lesson 1","t":"Finding Unknown Inputs"},{"u":"8","k":"lesson","r":"Lesson 2","t":"Solving Quadratic Expressions"},{"u":"8","k":"lesson","r":"Lesson 3","t":"Zero Product Property"},{"u":"8","k":"lesson","r":"Lesson 5","t":"Rewriting Quadratic Expressions"},{"u":"8","k":"lesson","r":"Lesson 6","t":"Rewrite and Solve by Factoring"},{"u":"8","k":"checkpoint","r":"","t":"Factoring Checkpoint"},{"u":"8","k":"lesson","r":"Lesson 7","t":"Factor to Find Key Features"},{"u":"8","k":"flex","r":"Lesson 8","t":"Mathematical Modeling (Opt.) / Flex Day"},{"u":"8","k":"test","r":"","t":"Unit 8 Test & PT Lesson"}]};
+
+var KLABEL={checkpoint:"Checkpoint",modeling:"Modeling",optional:"Optional",flex:"Flex",test:"Test"};
+var DOWS=["Su","M","T","W","R","F","Sa"];
+var MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var teacher=/[?&]view=teacher\b/.test(location.search);
+var S=null, source="", toastMsg="", toastT=null;
+var view=fromHash();
+var app=document.getElementById("app");
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function toD(s){var p=s.split("-").map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2]));}
+function toS(d){return d.toISOString().slice(0,10);}
+function addDays(d,n){return new Date(d.getTime()+n*864e5);}
+function md(s){if(!s)return "";var d=toD(s);return (d.getUTCMonth()+1)+"/"+d.getUTCDate();}
+function dow(s){return DOWS[toD(s).getUTCDay()];}
+function valid(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||"");}
+function pad(n){return (n<10?"0":"")+n;}
+function parseDate(v){
+  v=String(v||"").trim(); if(!v)return "";
+  var m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m)return m[1]+"-"+pad(+m[2])+"-"+pad(+m[3]);
+  m=v.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if(m){var y=+m[3];if(y<100)y+=2000;return y+"-"+pad(+m[1])+"-"+pad(+m[2]);}
+  return "";
+}
+function unit(id){for(var i=0;i<S.units.length;i++)if(S.units[i].id===id)return S.units[i];return {id:id,name:"",h:210};}
+function shortRef(r){return (r||"").replace(/^Lesson\s*/i,"L");}
+function fromHash(){var h=(location.hash||"").slice(1);return h==="by-day"?"by-day":"calendar";}
+function todayS(){var t=new Date();return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate());}
+
+/* ---------- loading from the published Sheet ---------- */
+function parseCSV(text){
+  var rows=[],row=[],f="",q=false;
+  for(var i=0;i<text.length;i++){
+    var c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+    else if(c==='"')q=true;
+    else if(c===","){row.push(f);f="";}
+    else if(c==="\n"){row.push(f);rows.push(row);row=[];f="";}
+    else if(c!=="\r")f+=c;
+  }
+  if(f!==""||row.length){row.push(f);rows.push(row);}
+  return rows;
+}
+function pubBase(){
+  var u=SHEET_PUB_URL.trim();
+  if(!/^https:\/\/docs\.google\.com\/spreadsheets\/d\/e\//.test(u))return "";
+  return u.replace(/\/pub(html)?(\?.*)?$/,"/pub").replace(/\?.*$/,"");
+}
+function fetchTab(gid){
+  return fetch(pubBase()+"?gid="+gid+"&single=true&output=csv&t="+Date.now(),{cache:"no-store"})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text();})
+    .then(function(t){if(/^\s*</.test(t))throw new Error("Not CSV");return parseCSV(t).slice(1);});
+}
+function load(){
+  if(!pubBase()){useSnapshot("The page isn't linked to the Google Sheet yet.");return;}
+  Promise.all([fetchTab(GIDS.lessons),fetchTab(GIDS.off),fetchTab(GIDS.events),fetchTab(GIDS.notes),fetchTab(GIDS.settings),fetchTab(GIDS.units)])
+  .then(function(t){
+    var set={};t[4].forEach(function(r){set[(r[0]||"").trim()]=(r[1]||"").trim();});
+    var data={
+      start:parseDate(set["First day of the semester"]),
+      lastDay:parseDate(set["Last instructional day"]),
+      filler:set["Label for leftover days"]||"Flex Day",
+      units:t[5].filter(function(r){return (r[0]||"").trim();}).map(function(r){return {id:r[0].trim(),name:(r[1]||"").trim(),h:+r[2]||210};}),
+      off:t[1].map(function(r){return {from:parseDate(r[0]),to:parseDate(r[1])||parseDate(r[0]),label:(r[2]||"").trim()||"No school"};}).filter(function(o){return o.from;}),
+      events:t[2].map(function(r){return {date:parseDate(r[0]),label:(r[1]||"").trim()||"Event"};}).filter(function(e){return e.date;}),
+      notes:t[3].map(function(r){return {date:parseDate(r[0]),text:(r[1]||"").trim()};}).filter(function(n){return n.date&&n.text;}),
+      lessons:t[0].filter(function(r){return (r[2]||"").trim();}).map(function(r){return {date:parseDate(r[1]),u:r[2].trim(),k:(r[3]||"lesson").trim().toLowerCase(),r:(r[4]||"").trim(),t:(r[5]||"").trim()};})
+    };
+    if(!valid(data.start)||!valid(data.lastDay)||!data.lessons.length)throw new Error("Missing settings or lessons");
+    S=data;source="sheet";render();
+  })
+  .catch(function(err){useSnapshot("Couldn't load the latest plan from Google Sheets ("+err.message+"). Showing a saved copy.");});
+}
+function useSnapshot(msg){S=SNAPSHOT;source=msg;render();}
+
+/* ---------- placing lessons on school days ---------- */
+function schedule(){
+  var off={},ev={},notes={},byLessonDate={};
+  S.off.forEach(function(o){var d=toD(o.from),e=toD(valid(o.to)?o.to:o.from),n=0;while(d<=e&&n<400){off[toS(d)]=o.label;d=addDays(d,1);n++;}});
+  S.events.forEach(function(e){ev[e.date]=e;});
+  S.notes.forEach(function(n){notes[n.date]=notes[n.date]?notes[n.date]+" · "+n.text:n.text;});
+  var useSheetDates=S.lessons.every(function(l){return valid(l.date);});
+  var end=S.lastDay;S.events.forEach(function(e){if(e.date>end)end=e.date;});
+  var lastLesson="";S.lessons.forEach(function(l){if(l.date>end)end=l.date;});
+  if(useSheetDates)S.lessons.forEach(function(l,i){byLessonDate[l.date]=i;if(l.date>lastLesson)lastLesson=l.date;});
+  var days=[],lessonDate=[],i=0,fillers=0;
+  for(var d=toD(S.start),g=0;toS(d)<=end&&g<800;d=addDays(d,1),g++){
+    var wd=d.getUTCDay();if(wd===0||wd===6)continue;
+    var k=toS(d),it;
+    if(useSheetDates&&byLessonDate[k]!=null){var x=byLessonDate[k];it={kind:"lesson",idx:x,L:S.lessons[x]};lessonDate[x]=k;}
+    else if(off[k])it={kind:"off",label:off[k]};
+    else if(ev[k])it={kind:"event",label:ev[k].label};
+    else if(!useSheetDates&&i<S.lessons.length){it={kind:"lesson",idx:i,L:S.lessons[i]};lessonDate[i]=k;lastLesson=k;i++;}
+    else if(k<=S.lastDay&&k>lastLesson){it={kind:"filler",label:S.filler};fillers++;}
+    else it={kind:"none"};
+    it.date=k;it.note=notes[k]||"";days.push(it);
+  }
+  var overflow=S.lessons.filter(function(l,ix){return !lessonDate[ix]||lessonDate[ix]>S.lastDay;});
+  return {days:days,byDate:days.reduce(function(m,x){m[x.date]=x;return m;},{}),lessonDate:lessonDate,overflow:overflow,fillers:fillers,end:end,lastLesson:lastLesson};
+}
+function runs(P){
+  var r=[];S.lessons.forEach(function(l,i){var last=r[r.length-1];if(last&&last.u===l.u)last.end=i;else r.push({u:l.u,start:i,end:i});});
+  r.forEach(function(x){x.from=P.lessonDate[x.start];x.to=P.lessonDate[x.end];for(var i=x.start;i<=x.end;i++)if(S.lessons[i].k==="test")x.test=P.lessonDate[i];});
+  return r;
+}
+
+/* ---------- rendering ---------- */
+function render(){
+  if(!S){app.innerHTML='<header class="top"><div class="wrap"><div class="titlerow"><h1><small>Ballantyne Ridge · Semester 2</small>Honors Math 1 Spring 2027 Pacing</h1></div></div></header><main class="wrap"><p class="lede">Loading the pacing guide…</p></main>';return;}
+  var P=schedule();
+  app.innerHTML=header(P)+'<main class="wrap">'+(source!=="sheet"?'<p class="banner">'+esc(source)+'</p>':"")+(view==="calendar"?calendarView(P):byDayView(P))+'</main>'+
+    '<footer class="wrap">'+(teacher?'Teacher view. Change the plan in the <a href="'+SHEET_EDIT_URL+'" target="_blank" rel="noopener">Google Sheet</a>; this page shows the change within a few minutes. ':'')+'Dates follow the department pacing plan and can change.</footer>'+
+    (toastMsg?'<div class="toast" role="status">'+esc(toastMsg)+'</div>':"");
+}
+function header(P){
+  var pills="";
+  if(teacher){
+    pills='<a class="pill" href="'+SHEET_EDIT_URL+'" target="_blank" rel="noopener">Edit in Google Sheets</a><span class="pill">Last unit test <b>'+md(P.lastLesson)+'</b></span>'+
+      (P.overflow.length?'<span class="pill crit">'+P.overflow.length+' lesson'+(P.overflow.length>1?"s":"")+' past the last day</span>'
+      :'<span class="pill '+(P.fillers>=3?"ok":"warn")+'"><b>'+P.fillers+'</b> flex day'+(P.fillers===1?"":"s")+' left before exams</span>');
+  } else {
+    var t=todayS(),it=P.byDate[t];
+    if(it&&it.kind==="lesson")pills='<span class="pill">Today: Unit '+esc(it.L.u)+(it.L.r?' '+esc(it.L.r):'')+'</span>';
+  }
+  var q=location.search;
+  var tabs=[["calendar","Calendar"],["by-day","Day by day"]].map(function(v){return '<a href="'+q+'#'+v[0]+'"'+(v[0]===view?' aria-current="page"':"")+'>'+v[1]+'</a>';}).join("");
+  return '<header class="top"><div class="wrap"><div class="titlerow"><h1><small>Ballantyne Ridge · Semester 2</small>Honors Math 1 Spring 2027 Pacing</h1><div class="stats">'+pills+'</div></div><nav class="tabs" aria-label="Views">'+tabs+'</nav></div></header>';
+}
+function kindBadge(L){return KLABEL[L.k]?'<span class="kb">'+KLABEL[L.k]+'</span>':"";}
+function calendarView(P){
+  var legend='<div class="legend">'+S.units.map(function(u){return '<span class="u" style="--h:'+u.h+'"><span class="uchip">U'+esc(u.id)+'</span>'+esc(u.name)+'</span>';}).join("")+'</div>';
+  var first=toD(P.days[0].date),last=toD(P.end),out=[],t=todayS();
+  for(var y=first.getUTCFullYear(),m=first.getUTCMonth();y<last.getUTCFullYear()||(y===last.getUTCFullYear()&&m<=last.getUTCMonth());m++){
+    if(m>11){m=0;y++;}
+    var cells=["M","T","W","Th","F"].map(function(x){return '<div class="dow">'+x+'</div>';});
+    var d=new Date(Date.UTC(y,m,1)),week=[],has=false;
+    var flush=function(){if(has)cells.push.apply(cells,week);week=[];has=false;};
+    while(d.getUTCMonth()===m){
+      var wd=d.getUTCDay();
+      if(wd>=1&&wd<=5){
+        if(!week.length)for(var p=1;p<wd;p++)week.push('<div></div>');
+        if(P.byDate[toS(d)])has=true;
+        week.push(cell(P.byDate[toS(d)],toS(d),t));
+        if(wd===5)flush();
+      }
+      d=addDays(d,1);
+    }
+    flush();
+    out.push('<section class="month"><h2 id="m-'+y+'-'+(m+1)+'">'+MONTHS[m]+' '+y+'</h2><div class="grid">'+cells.join("")+'</div></section>');
+  }
+  return legend+'<div class="months">'+out.join("")+'</div>';
+}
+function cell(it,ds,t){
+  var n=toD(ds).getUTCDate(),cls=(ds===t?" today":"")+(ds<t?" past":"");
+  if(!it||it.kind==="none")return '<div class="cell blank'+cls+'"><div class="cd"><span class="dn">'+n+'</span></div>'+(it&&it.note?'<span class="note">'+esc(it.note)+'</span>':"")+'</div>';
+  var note=it.note?'<span class="note">'+esc(it.note)+'</span>':"";
+  if(it.kind==="lesson"){
+    var L=it.L,u=unit(L.u);
+    return '<div class="cell k-lesson u is-'+esc(L.k)+cls+'" style="--h:'+u.h+'"><div class="cd"><span class="dn">'+n+'</span><span class="uchip">U'+esc(L.u)+'</span></div><div class="ct">'+(L.r?'<span class="ref">'+esc(shortRef(L.r))+'</span> ':"")+esc(L.t)+'</div>'+kindBadge(L)+note+'</div>';
+  }
+  return '<div class="cell k-'+it.kind+cls+'"><div class="cd"><span class="dn">'+n+'</span></div><div class="ct">'+esc(it.label)+'</div>'+note+'</div>';
+}
+function rangeTxt(r){return r.from?md(r.from)+(r.to&&r.to!==r.from?" – "+md(r.to):""):"";}
+function byDayView(P){
+  var R=runs(P),startOf={},t=todayS();R.forEach(function(r){startOf[r.start]=r;});
+  var rows=[];
+  P.days.forEach(function(it){
+    if(it.kind==="none")return;
+    var tc=it.date===t?" today":"";
+    if(it.kind==="lesson"&&startOf[it.idx]){var r=startOf[it.idx],u=unit(r.u);rows.push('<tr class="runhead u" style="--h:'+u.h+'"><td colspan="4">Unit '+esc(r.u)+': '+esc(u.name)+'<span class="meta mono">'+rangeTxt(r)+(r.test?" · test "+md(r.test):"")+'</span></td></tr>');}
+    var note=it.note?' <span class="mono" style="color:var(--warn)">('+esc(it.note)+')</span>':"";
+    if(it.kind==="lesson"){var L=it.L,u2=unit(L.u);rows.push('<tr class="u'+(L.k==="test"?" r-test":"")+tc+'" style="--h:'+u2.h+'"><td class="mono nowrap">'+dow(it.date)+'</td><td class="mono nowrap">'+md(it.date)+note+'</td><td class="pace">'+(L.r?'<b>'+esc(L.r)+':</b> ':"")+esc(L.t)+' '+kindBadge(L)+'</td><td><span class="uchip">U'+esc(L.u)+'</span></td></tr>');}
+    else rows.push('<tr class="r-'+it.kind+tc+'"><td class="mono nowrap">'+dow(it.date)+'</td><td class="mono nowrap">'+md(it.date)+note+'</td><td colspan="2">'+esc(it.label)+'</td></tr>');
+  });
+  var tools=teacher?'<div class="tools"><span class="sp"></span><button class="btn" type="button" data-act="copy">Copy as table</button></div>':"";
+  var over=teacher&&P.overflow.length?'<div class="overflowbox"><b>These lessons fall after '+md(S.lastDay)+':</b> '+P.overflow.map(function(L){return "Unit "+esc(L.u)+" "+esc(L.r?L.r+" ":"")+esc(L.t);}).join("; ")+'.</div>':"";
+  return tools+'<div class="tablebox"><table><thead><tr><th>Day</th><th>Date</th><th>Daily pacing</th><th>Unit</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div>'+over;
+}
+function toast(m){toastMsg=m;render();clearTimeout(toastT);toastT=setTimeout(function(){toastMsg="";render();},3200);}
+app.addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b)return;
+  if(b.dataset.act==="copy"){
+    var P=schedule(),lines=["Day\tDate\tDaily Pacing\tUnit"];
+    P.days.forEach(function(it){if(it.kind==="none")return;var n=it.note?" ("+it.note+")":"";
+      lines.push(dow(it.date)+"\t"+md(it.date)+n+"\t"+(it.kind==="lesson"?(it.L.r?it.L.r+": ":"")+it.L.t+"\t"+it.L.u:it.label+"\t"));});
+    try{navigator.clipboard.writeText(lines.join("\n")).then(function(){toast("Copied "+(lines.length-1)+" days.");},function(){toast("Copy was blocked. Select the table and copy it instead.");});}
+    catch(err){toast("Copy was blocked. Select the table and copy it instead.");}
+  }
+});
+window.addEventListener("hashchange",function(){view=fromHash();render();});
+render();load();
+/* jump to the current month on first load */
+var jumped=false;var obs=new MutationObserver(function(){if(jumped||!S||view!=="calendar")return;jumped=true;var t=new Date();var el=document.getElementById("m-"+t.getFullYear()+"-"+(t.getMonth()+1));if(el)el.scrollIntoView();});
+obs.observe(app,{childList:true});
+})();
+</script>
+</body>
+</html>
