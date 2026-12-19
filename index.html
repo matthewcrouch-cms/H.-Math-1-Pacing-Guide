@@ -7,10 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@500&family=Public+Sans:wght@400;500;600&display=swap">
 <style>
-/* Layout: sticky header with status, two views (calendar / day by day), all data from the published Google Sheet */
+/* Layout: sticky header with status + tabs; calendar or tables below; save bar pinned to the bottom while a teacher has unsaved changes */
 :root{
   --bg:#f5f7f9; --surface:#ffffff; --ink:#15222c; --muted:#5a6a77; --line:#d8e0e7;
-  --accent:#2b6f9f; --accent-soft:#e2eff8;
+  --accent:#2b6f9f; --accent-soft:#e2eff8; --accent-ink:#ffffff;
   --ok:#2c7a4b; --ok-soft:#e3f3e9; --warn:#985c00; --warn-soft:#fbf0dc; --crit:#b3261e; --crit-soft:#fbe5e3;
   --hatch:#e8ecf0; --ts:68%; --tl:94%; --cs:52%; --cl:38%;
   --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
@@ -20,13 +20,13 @@
 }
 @media (prefers-color-scheme: dark){:root{
   --bg:#0e151b; --surface:#151f28; --ink:#e3eaf0; --muted:#92a2b0; --line:#283642;
-  --accent:#7db8e3; --accent-soft:#18293a;
+  --accent:#7db8e3; --accent-soft:#18293a; --accent-ink:#0e151b;
   --ok:#6fc595; --ok-soft:#14291e; --warn:#e7a64c; --warn-soft:#2c2112; --crit:#f2867d; --crit-soft:#331816;
   --hatch:#1b2630; --ts:28%; --tl:19%; --cs:62%; --cl:72%; color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body)}
-button{font:inherit;color:inherit}
+button,input,select{font:inherit;color:inherit}
 .wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;flex-direction:column;gap:10px;padding-block:14px 0}
@@ -34,34 +34,47 @@ header.top .wrap{display:flex;flex-direction:column;gap:10px;padding-block:14px 
 h1{font:700 1.45rem/1.15 var(--f-display);margin:0;text-wrap:balance}
 h1 small{display:block;font:600 .72rem/1.4 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
 .stats{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--ink);text-decoration:none}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--ink);border:0}
 .pill b{font-family:var(--f-mono);font-weight:500}
 .pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.crit{background:var(--crit-soft);color:var(--crit)}
-a.pill:hover{text-decoration:underline}
+button.pill{cursor:pointer}
+button.pill:hover{text-decoration:underline}
 nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 nav.tabs a{padding:8px 12px;text-decoration:none;color:var(--muted);font-weight:600;font-size:.9rem;border-bottom:3px solid transparent;white-space:nowrap}
 nav.tabs a[aria-current="page"]{color:var(--ink);border-color:var(--accent)}
-a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-main{padding-block:20px 60px}
-.lede{color:var(--muted);margin:0 0 16px;max-width:70ch;font-size:.92rem}
-.banner{margin:0 0 16px;padding:10px 14px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:.88rem}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding-block:20px 120px}
+.lede{color:var(--muted);margin:0 0 16px;max-width:72ch;font-size:.92rem}
+.banner{margin:0 0 16px;padding:10px 14px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:.88rem;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.banner.info{background:var(--accent-soft);color:var(--ink)}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:.85em}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;font-weight:600;font-size:.88rem;cursor:pointer}
 .btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--crit)}
+.btn:disabled{opacity:.5;cursor:default}
+.icon{border:1px solid transparent;background:none;border-radius:6px;width:30px;height:30px;cursor:pointer;color:var(--muted);font-size:1rem;line-height:1}
+.icon:hover{border-color:var(--line);color:var(--ink)}
+.icon:disabled{opacity:.3;cursor:default}
 .u{--h:210}
 .uchip{display:inline-block;font:500 .7rem/1 var(--f-mono);padding:3px 5px;border-radius:4px;background:hsl(var(--h) var(--cs) var(--cl));color:var(--surface)}
 .kb{display:inline-block;font:600 .62rem/1 var(--f-body);letter-spacing:.07em;text-transform:uppercase;padding:3px 5px;border-radius:4px;border:1px solid currentColor;color:hsl(var(--h) var(--cs) var(--cl))}
+
+/* calendar */
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:18px;font-size:.82rem;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .months{display:grid;gap:28px}
-.month h2{font:700 1.1rem var(--f-display);margin:0 0 8px;scroll-margin-top:130px}
+.month h2{font:700 1.1rem var(--f-display);margin:0 0 8px;scroll-margin-top:140px}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .dow{font:600 .7rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 4px}
-.cell{min-height:92px;border-radius:8px;padding:6px 7px;display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);min-width:0;font-size:.8rem;line-height:1.3}
+.cell{min-height:92px;border-radius:8px;padding:6px 7px;display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);text-align:left;min-width:0;font-size:.8rem;line-height:1.3}
+button.cell{cursor:pointer;user-select:none;-webkit-user-select:none}
+button.cell:hover{border-color:var(--accent)}
+.editing button.cell.k-lesson{cursor:grab}
 .cell.blank{background:transparent;border-style:dashed;opacity:.45}
 .cell .cd{display:flex;justify-content:space-between;align-items:center;gap:4px}
 .cell .dn{font:500 .78rem var(--f-mono);color:var(--muted)}
-.cell .ct{overflow-wrap:anywhere}
+.cell .ct{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 .cell.k-lesson{background:hsl(var(--h) var(--ts) var(--tl));border-color:transparent}
 .cell.k-lesson .ref{font-weight:600}
 .cell.is-test{box-shadow:inset 0 0 0 2px hsl(var(--h) var(--cs) var(--cl))}
@@ -71,9 +84,15 @@ main{padding-block:20px 60px}
 .cell.k-filler{border-style:dashed;color:var(--muted)}
 .cell .note{align-self:flex-start;font:600 .64rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--warn);background:var(--warn-soft);padding:2px 5px;border-radius:4px}
 .cell.today{outline:3px solid var(--accent);outline-offset:1px}
-.cell.today .dn::after{content:" today";font-family:var(--f-body);font-weight:600;color:var(--accent)}
-.cell.past{opacity:.6}
-@media (max-width:640px){.cell{min-height:74px;font-size:.7rem;padding:4px}.cell .ref,.cell .kb,.cell.today .dn::after{display:none}}
+.cell.past{opacity:.62}
+.cell.dragging{opacity:.35}
+.cell.drop-ok,tr.drop-ok td{outline:3px dashed var(--accent);outline-offset:-3px}
+.cell.drop-no{outline:3px dashed var(--crit);outline-offset:-3px}
+.cell.moving{outline:3px solid var(--warn);outline-offset:1px}
+@media (max-width:640px){.cell{min-height:74px;font-size:.7rem;padding:4px}.cell .ref,.cell .kb{display:none}}
+.ghost{position:fixed;z-index:40;pointer-events:none;padding:6px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:.82rem;font-weight:600;max-width:260px;box-shadow:0 10px 30px rgb(0 0 0 / .25);transform:translate(12px,12px)}
+
+/* tables */
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .tools .sp{flex:1}
 .tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
@@ -81,17 +100,67 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}
 th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 thead th{font:600 .72rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
 tr:last-child td{border-bottom:0}
-tr.runhead td{background:hsl(var(--h) var(--ts) var(--tl));font-weight:600;border-left:4px solid hsl(var(--h) var(--cs) var(--cl))}
+tr.runhead td{background:hsl(var(--h) var(--ts) var(--tl));font-weight:600}
+tr.runhead td:first-child{border-left:4px solid hsl(var(--h) var(--cs) var(--cl))}
 tr.runhead .meta{font-weight:400;color:var(--muted);margin-left:8px}
 tr.r-event td{background:var(--accent-soft);font-weight:600}
 tr.r-off td{color:var(--muted);background:repeating-linear-gradient(135deg,var(--hatch) 0 6px,transparent 6px 12px)}
 tr.r-filler td{color:var(--muted);font-style:italic}
 tr.r-test td.pace{font-weight:700}
 tr.today td{box-shadow:inset 0 2px 0 var(--accent),inset 0 -2px 0 var(--accent)}
+tr.dragging td{opacity:.35}
 td.nowrap{white-space:nowrap}
+td input[type=text],td select{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:5px 8px;min-width:0}
+td input.ref{width:7.5em}
+td input.title{width:100%;min-width:16em}
+.handle{cursor:grab;color:var(--muted);font-size:1.1rem;padding:0 4px;user-select:none;touch-action:none}
+.actions{white-space:nowrap}
 .overflowbox{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--crit-soft);color:var(--crit)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:.88rem;max-width:calc(100vw - 32px)}
+
+/* school days */
+.sections{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.panel h2{font:700 1.05rem var(--f-display);margin:0 0 4px}
+.panel p{margin:0 0 12px;color:var(--muted);font-size:.85rem}
+.rows{display:grid;gap:8px}
+.row{display:grid;gap:6px;align-items:center}
+.row.off{grid-template-columns:minmax(0,9.5em) minmax(0,9.5em) minmax(0,1fr) 30px}
+.row.ev,.row.nt{grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 30px}
+.row.un{grid-template-columns:2.6em minmax(0,1fr) 5em 30px}
+.row input,.row select{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:5px 8px;width:100%;min-width:0}
+.ro{font-size:.88rem;display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.fieldgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(10em,1fr))}
+.fieldgrid label{display:grid;gap:3px;font-size:.78rem;font-weight:600;color:var(--muted)}
+.fieldgrid input{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:5px 8px;color:var(--ink);font-weight:400;font-size:.92rem}
+@media (max-width:520px){.row.off{grid-template-columns:1fr 1fr 30px}.row.off input[data-f$=":label"]{grid-column:1/3}}
+
+/* history */
+.hist td{font-size:.88rem}
+
+/* dialogs */
+.scrim{position:fixed;inset:0;background:rgb(0 0 0 / .35);z-index:20}
+.sheet{position:fixed;z-index:21;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 18px 50px rgb(0 0 0 / .25);display:grid;gap:12px}
+.sheet h2{font:700 1.15rem var(--f-display);margin:0}
+.sheet .now{padding:10px 12px;border-radius:8px;background:var(--bg);font-size:.9rem}
+.sheet label{display:grid;gap:4px;font-size:.8rem;font-weight:600;color:var(--muted)}
+.sheet input{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:7px 9px;color:var(--ink);font-weight:400;font-size:.95rem}
+.sheet .opts{display:grid;gap:8px}
+.sheet .opts .btn{text-align:left;padding:9px 12px}
+.sheet .opts .btn span{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+.sheet .err{color:var(--crit);font-size:.88rem;margin:0}
+
+/* save bar */
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--ink);color:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+.savebar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-block:10px}
+.savebar .msg{flex:1;min-width:12em;font-size:.9rem}
+.savebar input{border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);background:transparent;color:var(--bg);border-radius:8px;padding:6px 10px;min-width:0;flex:1 1 14em;max-width:22em}
+.savebar input::placeholder{color:color-mix(in srgb,var(--bg) 60%,transparent)}
+.savebar .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
+.savebar .btn.primary{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:.88rem;max-width:calc(100vw - 32px)}
 footer{color:var(--muted);font-size:.8rem;padding-block:0 30px}
+footer button{background:none;border:0;padding:0;color:var(--accent);font-size:inherit;cursor:pointer;text-decoration:underline}
+@media (prefers-reduced-motion:no-preference){.cell,.btn{transition:border-color .15s}}
 </style>
 </head>
 <body>
@@ -99,23 +168,33 @@ footer{color:var(--muted);font-size:.8rem;padding-block:0 30px}
 <script>
 (function(){
 "use strict";
-/* ===== SETTINGS =====
-   SHEET_PUB_URL: the link from File > Share > Publish to web (entire document, Web page).
-   SHEET_EDIT_URL: the normal link to the Google Sheet, shown to teachers only. */
-var SHEET_PUB_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vQHc1ksbEyl_uKNLTieCOMIdBjTDxNAov8YOddMm3iiM3NSnf75tuSk0a-LaWKAjb1VTV1tlqyOoeeS/pubhtml";
-var SHEET_EDIT_URL="https://docs.google.com/spreadsheets/d/1V0GDajp5f44dTLkbM6FWXsNOgj6NHeaYCxL5kyqWuJ0/edit";
-var GIDS={lessons:0,off:200,events:300,notes:400,settings:500,units:600};
-/* Saved copy, used only if the Sheet can't be reached. */
-var SNAPSHOT={"start":"2027-01-25","lastDay":"2027-06-02","filler":"Flex Day (Cumulative Review)","units":[{"id":"1","name":"One-Variable Statistics","h":210},{"id":"2","name":"Linear Equations & Inequalities","h":25},{"id":"3","name":"Linear Graphs & Systems","h":265},{"id":"4","name":"Two-Variable Statistics","h":160},{"id":"5","name":"Functions","h":335},{"id":"6","name":"Exponential Functions","h":45},{"id":"7","name":"Introduction to Quadratic Functions","h":115},{"id":"8","name":"Quadratic Equations","h":295},{"id":"9","name":"Sequences","h":185}],"off":[{"from":"2027-02-15","to":"2027-02-15","label":"Presidents' Day"},{"from":"2027-03-25","to":"2027-04-02","label":"Spring Break"},{"from":"2027-05-31","to":"2027-05-31","label":"Memorial Day"}],"events":[{"date":"2027-02-24","label":"Flex Day"},{"date":"2027-02-25","label":"ACT Day"},{"date":"2027-03-22","label":"Flex Day"},{"date":"2027-03-23","label":"Midterm"},{"date":"2027-04-05","label":"Benchmark"},{"date":"2027-04-06","label":"Benchmark"},{"date":"2027-06-03","label":"Semester Exams"}],"notes":[{"date":"2027-02-24","text":"Early release"},{"date":"2027-04-28","text":"Early release"}],"lessons":[{"u":"1","k":"lesson","r":"Lesson 1","t":"Welcome to Math 1!"},{"u":"1","k":"lesson","r":"Lesson 2","t":"Building a Math Community"},{"u":"2","k":"lesson","r":"Lesson 1","t":"Planning a Pizza Party"},{"u":"2","k":"lesson","r":"Lesson 2","t":"Writing Equations"},{"u":"2","k":"lesson","r":"Lesson 3","t":"Equivalent Equations"},{"u":"2","k":"lesson","r":"Lesson 4","t":"Creating and Solving Equations"},{"u":"2","k":"checkpoint","r":"Lesson 5","t":"Checkpoint & Small-Group Instruction"},{"u":"2","k":"lesson","r":"Lesson 6","t":"Which Variable to Solve For?"},{"u":"2","k":"modeling","r":"Lesson 7","t":"Mathematical Modeling (Req'd)"},{"u":"2","k":"lesson","r":"Lesson 8","t":"Creating and Solving Inequalities"},{"u":"2","k":"test","r":"","t":"Unit 2 Test & PT Lesson"},{"u":"3","k":"lesson","r":"Lesson 1","t":"Equations and Their Graphs"},{"u":"3","k":"lesson","r":"Lesson 2","t":"Connecting Equations to Graphs"},{"u":"3","k":"lesson","r":"Lesson 3","t":"Equations of Lines"},{"u":"3","k":"lesson","r":"Lesson 5","t":"Writing and Solving Systems of Equations"},{"u":"3","k":"lesson","r":"Lesson 6","t":"Solving Systems by Elimination"},{"u":"3","k":"lesson","r":"Lesson 7","t":"Systems of Linear Equations"},{"u":"3","k":"checkpoint","r":"Lesson 8","t":"Checkpoint / Midpoint"},{"u":"3","k":"lesson","r":"Lesson 9","t":"Graphing Linear Inequalities"},{"u":"3","k":"lesson","r":"Lesson 10","t":"Inequalities in Two Variables"},{"u":"3","k":"lesson","r":"Lesson 11","t":"Modeling with Systems of Inequalities"},{"u":"3","k":"lesson","r":"Lesson 4","t":"Perimeter and Area in the Coordinate Plane"},{"u":"3","k":"test","r":"","t":"Unit 3 Test & PT Lesson"},{"u":"9","k":"lesson","r":"Lesson 1","t":"Arithmetic Sequences Intro"},{"u":"9","k":"lesson","r":"Lesson 2","t":"Arithmetic Sequences"},{"u":"1","k":"lesson","r":"Lesson 3","t":"A Gallery of Data"},{"u":"1","k":"lesson","r":"Lesson 4","t":"Standard Deviation"},{"u":"1","k":"checkpoint","r":"Lesson 5","t":"Checkpoint & Small-Group Instruction"},{"u":"1","k":"lesson","r":"Lesson 6","t":"Interpreting Data Sets"},{"u":"1","k":"lesson","r":"Lesson 7","t":"Comparing Data Sets"},{"u":"1","k":"test","r":"","t":"Unit 1 Test & PT Lesson"},{"u":"4","k":"lesson","r":"Lesson 1","t":"Describing Scatter Plots"},{"u":"4","k":"lesson","r":"Lesson 2","t":"Linear Models"},{"u":"4","k":"lesson","r":"Lesson 3","t":"Residuals and Causal Relationships"},{"u":"4","k":"modeling","r":"Lesson 4","t":"Mathematical Modeling (Req'd)"},{"u":"4","k":"test","r":"","t":"Unit 4 Test & PT Lesson"},{"u":"5","k":"lesson","r":"Lesson 1","t":"Describing & Graphing Situations"},{"u":"5","k":"lesson","r":"Lesson 2","t":"Interpreting & Using Function Notation"},{"u":"5","k":"lesson","r":"Lesson 3","t":"Features of Graphs & Average Rate of Change"},{"u":"5","k":"checkpoint","r":"Lesson 4","t":"Checkpoint & Small-Group Instruction"},{"u":"5","k":"optional","r":"Lesson 5","t":"Comparing Graphs (Optional)"},{"u":"5","k":"lesson","r":"Lesson 6","t":"Domain and Range"},{"u":"5","k":"test","r":"","t":"Unit 5 Test & PT Lesson"},{"u":"6","k":"lesson","r":"Lesson 1","t":"Properties of Exponents"},{"u":"6","k":"lesson","r":"Lesson 2","t":"Growing and Growing"},{"u":"6","k":"lesson","r":"Lesson 3","t":"Growth and Decay"},{"u":"6","k":"lesson","r":"Lesson 4","t":"Visualizing Decay"},{"u":"6","k":"checkpoint","r":"Lesson 5","t":"Checkpoint & Small-Group Instruction"},{"u":"6","k":"lesson","r":"Lesson 6","t":"Exponential Situations as Functions"},{"u":"6","k":"lesson","r":"Lesson 7","t":"Reasoning about Exponential Graphs"},{"u":"6","k":"lesson","r":"Lesson 8","t":"Interpreting Rates: Percent Change"},{"u":"6","k":"lesson","r":"Lesson 9","t":"Modeling with Exponentials"},{"u":"6","k":"modeling","r":"Lesson 10","t":"Mathematical Modeling (Req'd)"},{"u":"6","k":"test","r":"","t":"Unit 6 Test & PT Lesson"},{"u":"9","k":"lesson","r":"","t":"Geometric Sequences"},{"u":"7","k":"lesson","r":"Lesson 1","t":"A Different Kind of Change"},{"u":"7","k":"lesson","r":"Lesson 2","t":"Comparing Quadratics & Exponentials"},{"u":"7","k":"lesson","r":"Lesson 3","t":"Building Quadratic Functions"},{"u":"7","k":"lesson","r":"Lesson 4","t":"Standard and Factored Form"},{"u":"7","k":"checkpoint","r":"Lesson 5","t":"Checkpoint & Small-Group Instruction"},{"u":"7","k":"lesson","r":"Lesson 6","t":"Graphs of Functions"},{"u":"7","k":"lesson","r":"Lesson 7","t":"Graphing the Standard Form"},{"u":"7","k":"test","r":"","t":"Unit 7 Test & PT Lesson"},{"u":"8","k":"lesson","r":"Lesson 1","t":"Finding Unknown Inputs"},{"u":"8","k":"lesson","r":"Lesson 2","t":"Solving Quadratic Expressions"},{"u":"8","k":"lesson","r":"Lesson 3","t":"Zero Product Property"},{"u":"8","k":"lesson","r":"Lesson 5","t":"Rewriting Quadratic Expressions"},{"u":"8","k":"lesson","r":"Lesson 6","t":"Rewrite and Solve by Factoring"},{"u":"8","k":"checkpoint","r":"","t":"Factoring Checkpoint"},{"u":"8","k":"lesson","r":"Lesson 7","t":"Factor to Find Key Features"},{"u":"8","k":"flex","r":"Lesson 8","t":"Mathematical Modeling (Opt.) / Flex Day"},{"u":"8","k":"test","r":"","t":"Unit 8 Test & PT Lesson"}]};
+/* ===== SETTINGS ===== Same Supabase project as Math 1 EOC Review. The publishable key is safe in a public site. */
+var SUPABASE_URL="https://ttyuhuoxexhymmlonjpg.supabase.co";
+var SUPABASE_KEY="sb_publishable_Ebx7fD8CAe4n7UFuuwVjeg_eTa0KRd-";
+/* Saved copy, shown only if Supabase can't be reached. */
+var SNAPSHOT={"start":"2027-01-25","lastDay":"2027-06-02","filler":"Flex Day (Cumulative Review)","units":[{"id":"1","name":"One-Variable Statistics","h":210},{"id":"2","name":"Linear Equations & Inequalities","h":25},{"id":"3","name":"Linear Graphs & Systems","h":265},{"id":"4","name":"Two-Variable Statistics","h":160},{"id":"5","name":"Functions","h":335},{"id":"6","name":"Exponential Functions","h":45},{"id":"7","name":"Introduction to Quadratic Functions","h":115},{"id":"8","name":"Quadratic Equations","h":295},{"id":"9","name":"Sequences","h":185}],"off":[{"from":"2027-02-15","to":"2027-02-15","label":"Presidents' Day"},{"from":"2027-03-25","to":"2027-04-02","label":"Spring Break"},{"from":"2027-05-31","to":"2027-05-31","label":"Memorial Day"}],"events":[{"date":"2027-02-24","label":"Flex Day"},{"date":"2027-02-25","label":"ACT Day"},{"date":"2027-03-22","label":"Flex Day"},{"date":"2027-03-23","label":"Midterm"},{"date":"2027-04-05","label":"Benchmark"},{"date":"2027-04-06","label":"Benchmark"},{"date":"2027-06-03","label":"Semester Exams"}],"notes":[{"date":"2027-02-24","text":"Early release"},{"date":"2027-04-28","text":"Early release"}],"lessons":[{"u":"1","k":"lesson","r":"Lesson 1","t":"Welcome to Math 1!","id":"l01"},{"u":"1","k":"lesson","r":"Lesson 2","t":"Building a Math Community","id":"l02"},{"u":"2","k":"lesson","r":"Lesson 1","t":"Planning a Pizza Party","id":"l03"},{"u":"2","k":"lesson","r":"Lesson 2","t":"Writing Equations","id":"l04"},{"u":"2","k":"lesson","r":"Lesson 3","t":"Equivalent Equations","id":"l05"},{"u":"2","k":"lesson","r":"Lesson 4","t":"Creating and Solving Equations","id":"l06"},{"u":"2","k":"checkpoint","r":"Lesson 5","t":"Checkpoint & Small-Group Instruction","id":"l07"},{"u":"2","k":"lesson","r":"Lesson 6","t":"Which Variable to Solve For?","id":"l08"},{"u":"2","k":"modeling","r":"Lesson 7","t":"Mathematical Modeling (Req'd)","id":"l09"},{"u":"2","k":"lesson","r":"Lesson 8","t":"Creating and Solving Inequalities","id":"l10"},{"u":"2","k":"test","r":"","t":"Unit 2 Test & PT Lesson","id":"l11"},{"u":"3","k":"lesson","r":"Lesson 1","t":"Equations and Their Graphs","id":"l12"},{"u":"3","k":"lesson","r":"Lesson 2","t":"Connecting Equations to Graphs","id":"l13"},{"u":"3","k":"lesson","r":"Lesson 3","t":"Equations of Lines","id":"l14"},{"u":"3","k":"lesson","r":"Lesson 5","t":"Writing and Solving Systems of Equations","id":"l15"},{"u":"3","k":"lesson","r":"Lesson 6","t":"Solving Systems by Elimination","id":"l16"},{"u":"3","k":"lesson","r":"Lesson 7","t":"Systems of Linear Equations","id":"l17"},{"u":"3","k":"checkpoint","r":"Lesson 8","t":"Checkpoint / Midpoint","id":"l18"},{"u":"3","k":"lesson","r":"Lesson 9","t":"Graphing Linear Inequalities","id":"l19"},{"u":"3","k":"lesson","r":"Lesson 10","t":"Inequalities in Two Variables","id":"l20"},{"u":"3","k":"lesson","r":"Lesson 11","t":"Modeling with Systems of Inequalities","id":"l21"},{"u":"3","k":"lesson","r":"Lesson 4","t":"Perimeter and Area in the Coordinate Plane","id":"l22"},{"u":"3","k":"test","r":"","t":"Unit 3 Test & PT Lesson","id":"l23"},{"u":"9","k":"lesson","r":"Lesson 1","t":"Arithmetic Sequences Intro","id":"l24"},{"u":"9","k":"lesson","r":"Lesson 2","t":"Arithmetic Sequences","id":"l25"},{"u":"1","k":"lesson","r":"Lesson 3","t":"A Gallery of Data","id":"l26"},{"u":"1","k":"lesson","r":"Lesson 4","t":"Standard Deviation","id":"l27"},{"u":"1","k":"checkpoint","r":"Lesson 5","t":"Checkpoint & Small-Group Instruction","id":"l28"},{"u":"1","k":"lesson","r":"Lesson 6","t":"Interpreting Data Sets","id":"l29"},{"u":"1","k":"lesson","r":"Lesson 7","t":"Comparing Data Sets","id":"l30"},{"u":"1","k":"test","r":"","t":"Unit 1 Test & PT Lesson","id":"l31"},{"u":"4","k":"lesson","r":"Lesson 1","t":"Describing Scatter Plots","id":"l32"},{"u":"4","k":"lesson","r":"Lesson 2","t":"Linear Models","id":"l33"},{"u":"4","k":"lesson","r":"Lesson 3","t":"Residuals and Causal Relationships","id":"l34"},{"u":"4","k":"modeling","r":"Lesson 4","t":"Mathematical Modeling (Req'd)","id":"l35"},{"u":"4","k":"test","r":"","t":"Unit 4 Test & PT Lesson","id":"l36"},{"u":"5","k":"lesson","r":"Lesson 1","t":"Describing & Graphing Situations","id":"l37"},{"u":"5","k":"lesson","r":"Lesson 2","t":"Interpreting & Using Function Notation","id":"l38"},{"u":"5","k":"lesson","r":"Lesson 3","t":"Features of Graphs & Average Rate of Change","id":"l39"},{"u":"5","k":"checkpoint","r":"Lesson 4","t":"Checkpoint & Small-Group Instruction","id":"l40"},{"u":"5","k":"optional","r":"Lesson 5","t":"Comparing Graphs (Optional)","id":"l41"},{"u":"5","k":"lesson","r":"Lesson 6","t":"Domain and Range","id":"l42"},{"u":"5","k":"test","r":"","t":"Unit 5 Test & PT Lesson","id":"l43"},{"u":"6","k":"lesson","r":"Lesson 1","t":"Properties of Exponents","id":"l44"},{"u":"6","k":"lesson","r":"Lesson 2","t":"Growing and Growing","id":"l45"},{"u":"6","k":"lesson","r":"Lesson 3","t":"Growth and Decay","id":"l46"},{"u":"6","k":"lesson","r":"Lesson 4","t":"Visualizing Decay","id":"l47"},{"u":"6","k":"checkpoint","r":"Lesson 5","t":"Checkpoint & Small-Group Instruction","id":"l48"},{"u":"6","k":"lesson","r":"Lesson 6","t":"Exponential Situations as Functions","id":"l49"},{"u":"6","k":"lesson","r":"Lesson 7","t":"Reasoning about Exponential Graphs","id":"l50"},{"u":"6","k":"lesson","r":"Lesson 8","t":"Interpreting Rates: Percent Change","id":"l51"},{"u":"6","k":"lesson","r":"Lesson 9","t":"Modeling with Exponentials","id":"l52"},{"u":"6","k":"modeling","r":"Lesson 10","t":"Mathematical Modeling (Req'd)","id":"l53"},{"u":"6","k":"test","r":"","t":"Unit 6 Test & PT Lesson","id":"l54"},{"u":"9","k":"lesson","r":"","t":"Geometric Sequences","id":"l55"},{"u":"7","k":"lesson","r":"Lesson 1","t":"A Different Kind of Change","id":"l56"},{"u":"7","k":"lesson","r":"Lesson 2","t":"Comparing Quadratics & Exponentials","id":"l57"},{"u":"7","k":"lesson","r":"Lesson 3","t":"Building Quadratic Functions","id":"l58"},{"u":"7","k":"lesson","r":"Lesson 4","t":"Standard and Factored Form","id":"l59"},{"u":"7","k":"checkpoint","r":"Lesson 5","t":"Checkpoint & Small-Group Instruction","id":"l60"},{"u":"7","k":"lesson","r":"Lesson 6","t":"Graphs of Functions","id":"l61"},{"u":"7","k":"lesson","r":"Lesson 7","t":"Graphing the Standard Form","id":"l62"},{"u":"7","k":"test","r":"","t":"Unit 7 Test & PT Lesson","id":"l63"},{"u":"8","k":"lesson","r":"Lesson 1","t":"Finding Unknown Inputs","id":"l64"},{"u":"8","k":"lesson","r":"Lesson 2","t":"Solving Quadratic Expressions","id":"l65"},{"u":"8","k":"lesson","r":"Lesson 3","t":"Zero Product Property","id":"l66"},{"u":"8","k":"lesson","r":"Lesson 5","t":"Rewriting Quadratic Expressions","id":"l67"},{"u":"8","k":"lesson","r":"Lesson 6","t":"Rewrite and Solve by Factoring","id":"l68"},{"u":"8","k":"checkpoint","r":"","t":"Factoring Checkpoint","id":"l69"},{"u":"8","k":"lesson","r":"Lesson 7","t":"Factor to Find Key Features","id":"l70"},{"u":"8","k":"flex","r":"Lesson 8","t":"Mathematical Modeling (Opt.) / Flex Day","id":"l71"},{"u":"8","k":"test","r":"","t":"Unit 8 Test & PT Lesson","id":"l72"}]};
 
+var KINDS=[["lesson","Lesson"],["checkpoint","Checkpoint"],["modeling","Modeling"],["optional","Optional"],["flex","Flex"],["test","Test"]];
 var KLABEL={checkpoint:"Checkpoint",modeling:"Modeling",optional:"Optional",flex:"Flex",test:"Test"};
 var DOWS=["Su","M","T","W","R","F","Sa"];
 var MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
-var teacher=/[?&]view=teacher\b/.test(location.search);
-var S=null, source="", toastMsg="", toastT=null;
+var PUBLIC_VIEWS=[["calendar","Calendar"],["by-day","Day by day"]];
+var TEACHER_VIEWS=PUBLIC_VIEWS.concat([["lessons","Lesson order"],["school-days","School days"],["history","History"]]);
+
+var store={get:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}},del:function(k){try{localStorage.removeItem(k);}catch(e){}}};
+var teacherLink=/[?&]view=teacher\b/.test(location.search);
+var tok=store.get("pace_tok"), me=null;
+var server=null;          /* {version, saved_at, saved_by, no_school} */
+var saved=null, S=null;   /* plan as last loaded / working copy */
+var dirty=false, saving=false, offline="", newer=null, loading=true;
+var openDay=null, moveId=null, sheetMode=null, loginErr="", saveNote="";
+var history=null, histErr="", restoreArm=null;
+var toastMsg="", toastT=null, jumped=false;
 var view=fromHash();
 var app=document.getElementById("app");
+var seq=0;function rid(){seq++;return "l"+Date.now().toString(36)+seq.toString(36);}
 
+function clone(o){return JSON.parse(JSON.stringify(o));}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
 function toD(s){var p=s.split("-").map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2]));}
 function toS(d){return d.toISOString().slice(0,10);}
@@ -124,119 +203,136 @@ function md(s){if(!s)return "";var d=toD(s);return (d.getUTCMonth()+1)+"/"+d.get
 function dow(s){return DOWS[toD(s).getUTCDay()];}
 function valid(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||"");}
 function pad(n){return (n<10?"0":"")+n;}
-function parseDate(v){
-  v=String(v||"").trim(); if(!v)return "";
-  var m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m)return m[1]+"-"+pad(+m[2])+"-"+pad(+m[3]);
-  m=v.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if(m){var y=+m[3];if(y<100)y+=2000;return y+"-"+pad(+m[1])+"-"+pad(+m[2]);}
-  return "";
-}
-function unit(id){for(var i=0;i<S.units.length;i++)if(S.units[i].id===id)return S.units[i];return {id:id,name:"",h:210};}
-function shortRef(r){return (r||"").replace(/^Lesson\s*/i,"L");}
-function fromHash(){var h=(location.hash||"").slice(1);return h==="by-day"?"by-day":"calendar";}
 function todayS(){var t=new Date();return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate());}
+function fmtWhen(iso){if(!iso)return "";try{return new Date(iso).toLocaleString("en-US",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"});}catch(e){return iso;}}
+function unit(id){for(var i=0;i<S.units.length;i++)if(String(S.units[i].id)===String(id))return S.units[i];return {id:id,name:"",h:210};}
+function shortRef(r){return (r||"").replace(/^Lesson\s*/i,"L");}
+function isTeacher(){return !!me;}
+function views(){return isTeacher()?TEACHER_VIEWS:PUBLIC_VIEWS;}
+function fromHash(){var h=(location.hash||"").slice(1);for(var i=0;i<TEACHER_VIEWS.length;i++)if(TEACHER_VIEWS[i][0]===h)return h;return "calendar";}
+function canEdit(){return isTeacher()&&!offline;}
+function normalize(p){
+  p=clone(p);
+  ["units","off","events","notes","lessons"].forEach(function(k){if(!Array.isArray(p[k]))p[k]=[];});
+  p.lessons.forEach(function(l){if(!l.id)l.id=rid();l.u=String(l.u);});
+  p.units.forEach(function(u){u.id=String(u.id);});
+  return p;
+}
 
-/* ---------- loading from the published Sheet ---------- */
-function parseCSV(text){
-  var rows=[],row=[],f="",q=false;
-  for(var i=0;i<text.length;i++){
-    var c=text[i];
-    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
-    else if(c==='"')q=true;
-    else if(c===","){row.push(f);f="";}
-    else if(c==="\n"){row.push(f);rows.push(row);row=[];f="";}
-    else if(c!=="\r")f+=c;
-  }
-  if(f!==""||row.length){row.push(f);rows.push(row);}
-  return rows;
+/* ---------- server ---------- */
+function rpc(fn,args){
+  return fetch(SUPABASE_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{})})
+    .catch(function(){throw new Error("Can't reach the server. Check your internet connection.");})
+    .then(function(r){return r.json().catch(function(){return null;}).then(function(data){
+      var msg=(data&&(data.message||data.error))||(!r.ok?"Something went wrong ("+r.status+").":null);
+      if(!r.ok||(data&&data.error)){var err=new Error(msg);err.expired=/SESSION_EXPIRED/.test(msg||"");err.newer=/NEWER_VERSION/.test(msg||"");throw err;}
+      return data;});});
 }
-function pubBase(){
-  var u=SHEET_PUB_URL.trim();
-  if(!/^https:\/\/docs\.google\.com\/spreadsheets\/d\/e\//.test(u))return "";
-  return u.replace(/\/pub(html)?(\?.*)?$/,"/pub").replace(/\?.*$/,"");
+function loadPlan(first){
+  return rpc("pace_plan").then(function(d){
+    if(!d||!d.plan)throw new Error("No plan has been saved yet.");
+    var changed=!server||server.version!==d.version;
+    if(dirty&&changed&&server){newer={version:d.version,by:d.saved_by,at:d.saved_at,data:d};render();return;}
+    server={version:d.version,saved_at:d.saved_at,saved_by:d.saved_by,no_school:d.no_school||[]};
+    if(changed||first){saved=normalize(d.plan);S=clone(saved);dirty=false;newer=null;}
+    offline="";loading=false;render();
+  }).catch(function(err){
+    if(first){saved=normalize(SNAPSHOT);S=clone(saved);server={version:null,no_school:[]};offline="Couldn't load the latest plan ("+err.message+"). Showing a saved copy, so changes can't be saved right now.";loading=false;render();}
+  });
 }
-function fetchTab(gid){
-  return fetch(pubBase()+"?gid="+gid+"&single=true&output=csv&t="+Date.now(),{cache:"no-store"})
-    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text();})
-    .then(function(t){if(/^\s*</.test(t))throw new Error("Not CSV");return parseCSV(t).slice(1);});
+function checkLogin(){
+  if(!tok)return Promise.resolve();
+  return rpc("pace_me",{p_token:tok}).then(function(m){me=m;render();}).catch(function(e){if(e.expired){tok=null;store.del("pace_tok");}});
 }
-function load(){
-  if(!pubBase()){useSnapshot("The page isn't linked to the Google Sheet yet.");return;}
-  Promise.all([fetchTab(GIDS.lessons),fetchTab(GIDS.off),fetchTab(GIDS.events),fetchTab(GIDS.notes),fetchTab(GIDS.settings),fetchTab(GIDS.units)])
-  .then(function(t){
-    var set={};t[4].forEach(function(r){set[(r[0]||"").trim()]=(r[1]||"").trim();});
-    var data={
-      start:parseDate(set["First day of the semester"]),
-      lastDay:parseDate(set["Last instructional day"]),
-      filler:set["Label for leftover days"]||"Flex Day",
-      units:t[5].filter(function(r){return (r[0]||"").trim();}).map(function(r){return {id:r[0].trim(),name:(r[1]||"").trim(),h:+r[2]||210};}),
-      off:t[1].map(function(r){return {from:parseDate(r[0]),to:parseDate(r[1])||parseDate(r[0]),label:(r[2]||"").trim()||"No school"};}).filter(function(o){return o.from;}),
-      events:t[2].map(function(r){return {date:parseDate(r[0]),label:(r[1]||"").trim()||"Event"};}).filter(function(e){return e.date;}),
-      notes:t[3].map(function(r){return {date:parseDate(r[0]),text:(r[1]||"").trim()};}).filter(function(n){return n.date&&n.text;}),
-      lessons:t[0].filter(function(r){return (r[2]||"").trim();}).map(function(r){return {date:parseDate(r[1]),u:r[2].trim(),k:(r[3]||"lesson").trim().toLowerCase(),r:(r[4]||"").trim(),t:(r[5]||"").trim()};})
-    };
-    if(!valid(data.start)||!valid(data.lastDay)||!data.lessons.length)throw new Error("Missing settings or lessons");
-    S=data;source="sheet";render();
-  })
-  .catch(function(err){useSnapshot("Couldn't load the latest plan from Google Sheets ("+err.message+"). Showing a saved copy.");});
-}
-function useSnapshot(msg){S=SNAPSHOT;source=msg;render();}
+function expired(){tok=null;me=null;store.del("pace_tok");sheetMode="login";loginErr="Your sign-in expired. Please sign in again. Your unsaved changes are still here.";render();}
 
-/* ---------- placing lessons on school days ---------- */
+/* ---------- the scheduler: lessons fill open school days in order ---------- */
 function schedule(){
-  var off={},ev={},notes={},byLessonDate={};
-  S.off.forEach(function(o){var d=toD(o.from),e=toD(valid(o.to)?o.to:o.from),n=0;while(d<=e&&n<400){off[toS(d)]=o.label;d=addDays(d,1);n++;}});
-  S.events.forEach(function(e){ev[e.date]=e;});
-  S.notes.forEach(function(n){notes[n.date]=notes[n.date]?notes[n.date]+" · "+n.text:n.text;});
-  var useSheetDates=S.lessons.every(function(l){return valid(l.date);});
-  var end=S.lastDay;S.events.forEach(function(e){if(e.date>end)end=e.date;});
-  var lastLesson="";S.lessons.forEach(function(l){if(l.date>end)end=l.date;});
-  if(useSheetDates)S.lessons.forEach(function(l,i){byLessonDate[l.date]=i;if(l.date>lastLesson)lastLesson=l.date;});
-  var days=[],lessonDate=[],i=0,fillers=0;
-  for(var d=toD(S.start),g=0;toS(d)<=end&&g<800;d=addDays(d,1),g++){
-    var wd=d.getUTCDay();if(wd===0||wd===6)continue;
-    var k=toS(d),it;
-    if(useSheetDates&&byLessonDate[k]!=null){var x=byLessonDate[k];it={kind:"lesson",idx:x,L:S.lessons[x]};lessonDate[x]=k;}
-    else if(off[k])it={kind:"off",label:off[k]};
-    else if(ev[k])it={kind:"event",label:ev[k].label};
-    else if(!useSheetDates&&i<S.lessons.length){it={kind:"lesson",idx:i,L:S.lessons[i]};lessonDate[i]=k;lastLesson=k;i++;}
-    else if(k<=S.lastDay&&k>lastLesson){it={kind:"filler",label:S.filler};fillers++;}
-    else it={kind:"none"};
-    it.date=k;it.note=notes[k]||"";days.push(it);
+  var off={},ev={},notes={};
+  (server&&server.no_school||[]).forEach(function(n){if(valid(n.day))off[n.day]=n.note||"No school";});
+  S.off.forEach(function(o){if(!valid(o.from))return;var d=toD(o.from),e=toD(valid(o.to)?o.to:o.from),n=0;while(d<=e&&n<400){off[toS(d)]=o.label||"No school";d=addDays(d,1);n++;}});
+  S.events.forEach(function(e){if(valid(e.date))ev[e.date]=e;});
+  S.notes.forEach(function(n){if(valid(n.date))notes[n.date]=notes[n.date]?notes[n.date]+" · "+n.text:n.text;});
+  var end=S.lastDay;S.events.forEach(function(e){if(valid(e.date)&&e.date>end)end=e.date;});
+  var days=[],lessonDate={},i=0,fillers=0,lastLesson=null;
+  if(valid(S.start)&&valid(S.lastDay)){
+    for(var d=toD(S.start),g=0;toS(d)<=end&&g<800;d=addDays(d,1),g++){
+      var wd=d.getUTCDay();if(wd===0||wd===6)continue;
+      var k=toS(d),it;
+      if(off[k])it={kind:"off",label:off[k]};
+      else if(ev[k])it={kind:"event",label:ev[k].label};
+      else if(k<=S.lastDay){
+        if(i<S.lessons.length){it={kind:"lesson",idx:i,L:S.lessons[i]};lessonDate[S.lessons[i].id]=k;lastLesson=k;i++;}
+        else{it={kind:"filler",label:S.filler||"Flex Day"};fillers++;}
+      } else it={kind:"none"};
+      it.date=k;it.note=notes[k]||"";days.push(it);
+    }
   }
-  var overflow=S.lessons.filter(function(l,ix){return !lessonDate[ix]||lessonDate[ix]>S.lastDay;});
-  return {days:days,byDate:days.reduce(function(m,x){m[x.date]=x;return m;},{}),lessonDate:lessonDate,overflow:overflow,fillers:fillers,end:end,lastLesson:lastLesson};
+  return {days:days,byDate:days.reduce(function(m,x){m[x.date]=x;return m;},{}),lessonDate:lessonDate,overflow:S.lessons.slice(i),fillers:fillers,end:end,lastLesson:lastLesson};
 }
 function runs(P){
   var r=[];S.lessons.forEach(function(l,i){var last=r[r.length-1];if(last&&last.u===l.u)last.end=i;else r.push({u:l.u,start:i,end:i});});
-  r.forEach(function(x){x.from=P.lessonDate[x.start];x.to=P.lessonDate[x.end];for(var i=x.start;i<=x.end;i++)if(S.lessons[i].k==="test")x.test=P.lessonDate[i];});
+  r.forEach(function(x){x.from=P.lessonDate[S.lessons[x.start].id];x.to=P.lessonDate[S.lessons[x.end].id];for(var i=x.start;i<=x.end;i++)if(S.lessons[i].k==="test")x.test=P.lessonDate[S.lessons[i].id];});
   return r;
+}
+
+/* ---------- moving lessons ---------- */
+function idxOf(id){for(var i=0;i<S.lessons.length;i++)if(S.lessons[i].id===id)return i;return -1;}
+/* Put lesson `id` on the day that lesson `targetId` has now (or at the end if targetId is null). */
+function moveLesson(id,targetId){
+  var from=idxOf(id);if(from<0||id===targetId)return false;
+  var to=targetId?idxOf(targetId):S.lessons.length-1;if(to<0)return false;
+  var L=S.lessons.splice(from,1)[0];
+  if(targetId){var t=idxOf(targetId);S.lessons.splice(from<to?t+1:t,0,L);}else S.lessons.push(L);
+  return true;
+}
+function dropOnDay(id,ds){
+  var P=schedule(),it=P.byDate[ds];
+  if(!it)return "That day isn't in the semester.";
+  if(it.kind==="off"||it.kind==="event"||it.kind==="none")return "Lessons can't go on "+(it.label?'"'+it.label+'"':"that day")+". Pick a class day.";
+  if(it.kind==="lesson"){if(it.L.id===id)return "";moveLesson(id,it.L.id);}
+  else moveLesson(id,null);
+  commit();var L=S.lessons[idxOf(id)];toast("Moved "+(L.r?shortRef(L.r)+" ":"")+L.t+" to "+md(schedule().lessonDate[id]||ds)+".");
+  return "";
 }
 
 /* ---------- rendering ---------- */
 function render(){
-  if(!S){app.innerHTML='<header class="top"><div class="wrap"><div class="titlerow"><h1><small>Ballantyne Ridge · Semester 2</small>Honors Math 1 Spring 2027 Pacing</h1></div></div></header><main class="wrap"><p class="lede">Loading the pacing guide…</p></main>';return;}
+  if(loading){app.innerHTML='<header class="top"><div class="wrap"><div class="titlerow"><h1><small>Ballantyne Ridge · Semester 2</small>Honors Math 1 Spring 2027 Pacing</h1></div></div></header><main class="wrap"><p class="lede">Loading the pacing guide…</p></main>';return;}
+  if(!views().some(function(v){return v[0]===view;}))view="calendar";
   var P=schedule();
-  app.innerHTML=header(P)+'<main class="wrap">'+(source!=="sheet"?'<p class="banner">'+esc(source)+'</p>':"")+(view==="calendar"?calendarView(P):byDayView(P))+'</main>'+
-    '<footer class="wrap">'+(teacher?'Teacher view. Change the plan in the <a href="'+SHEET_EDIT_URL+'" target="_blank" rel="noopener">Google Sheet</a>; this page shows the change within a few minutes. ':'')+'Dates follow the department pacing plan and can change.</footer>'+
-    (toastMsg?'<div class="toast" role="status">'+esc(toastMsg)+'</div>':"");
+  var body=view==="calendar"?calendarView(P):view==="by-day"?byDayView(P):view==="lessons"?lessonsView(P):view==="school-days"?schoolView(P):historyView();
+  var banners="";
+  if(offline)banners+='<p class="banner">'+esc(offline)+'</p>';
+  if(newer)banners+='<p class="banner">'+esc(newer.by||"Another teacher")+' saved a newer version at '+esc(fmtWhen(newer.at))+'. Saving yours would overwrite it, so load theirs first. <button class="btn" type="button" data-act="load-newer">Load the newer version (drops your changes)</button></p>';
+  if(moveId){var mL=S.lessons[idxOf(moveId)];banners+='<p class="banner info">Choose the day to move '+esc(mL?(mL.r?shortRef(mL.r)+" ":"")+mL.t:"this lesson")+' to. <button class="btn" type="button" data-act="move-cancel">Cancel</button></p>';}
+  app.className=canEdit()?"editing":"";
+  app.innerHTML=header(P)+'<main class="wrap">'+banners+body+'</main>'+footer()+saveBar()+sheet(P)+(toastMsg?'<div class="toast" role="status">'+esc(toastMsg)+'</div>':"");
+  if(!jumped&&view==="calendar"){jumped=true;var t=new Date();var el=document.getElementById("m-"+t.getFullYear()+"-"+(t.getMonth()+1));if(el)el.scrollIntoView();}
 }
 function header(P){
   var pills="";
-  if(teacher){
-    pills='<a class="pill" href="'+SHEET_EDIT_URL+'" target="_blank" rel="noopener">Edit in Google Sheets</a><span class="pill">Last unit test <b>'+md(P.lastLesson)+'</b></span>'+
+  if(isTeacher()){
+    pills='<span class="pill">Last unit test <b>'+md(P.lastLesson)+'</b></span>'+
       (P.overflow.length?'<span class="pill crit">'+P.overflow.length+' lesson'+(P.overflow.length>1?"s":"")+' past the last day</span>'
-      :'<span class="pill '+(P.fillers>=3?"ok":"warn")+'"><b>'+P.fillers+'</b> flex day'+(P.fillers===1?"":"s")+' left before exams</span>');
+      :'<span class="pill '+(P.fillers>=3?"ok":"warn")+'"><b>'+P.fillers+'</b> flex day'+(P.fillers===1?"":"s")+' left before exams</span>')+
+      '<button class="pill" type="button" data-act="logout">'+esc(me.name)+' · Sign out</button>';
   } else {
-    var t=todayS(),it=P.byDate[t];
-    if(it&&it.kind==="lesson")pills='<span class="pill">Today: Unit '+esc(it.L.u)+(it.L.r?' '+esc(it.L.r):'')+'</span>';
+    var it=P.byDate[todayS()];
+    if(it&&it.kind==="lesson")pills='<span class="pill">Today: Unit '+esc(it.L.u)+(it.L.r?" "+esc(it.L.r):"")+'</span>';
+    if(teacherLink)pills+='<button class="pill" type="button" data-act="login-open">Teacher sign in</button>';
   }
-  var q=location.search;
-  var tabs=[["calendar","Calendar"],["by-day","Day by day"]].map(function(v){return '<a href="'+q+'#'+v[0]+'"'+(v[0]===view?' aria-current="page"':"")+'>'+v[1]+'</a>';}).join("");
+  var tabs=views().map(function(v){return '<a href="'+location.search+'#'+v[0]+'"'+(v[0]===view?' aria-current="page"':"")+'>'+v[1]+'</a>';}).join("");
   return '<header class="top"><div class="wrap"><div class="titlerow"><h1><small>Ballantyne Ridge · Semester 2</small>Honors Math 1 Spring 2027 Pacing</h1><div class="stats">'+pills+'</div></div><nav class="tabs" aria-label="Views">'+tabs+'</nav></div></header>';
+}
+function footer(){
+  var s=server&&server.version?'Last updated '+esc(fmtWhen(server.saved_at))+(server.saved_by?' by '+esc(server.saved_by):'')+'. ':'';
+  return '<footer class="wrap">'+s+'Dates follow the department pacing plan and can change.'+(!isTeacher()&&!teacherLink?' <button type="button" data-act="login-open">Teacher sign in</button>':'')+'</footer>';
 }
 function kindBadge(L){return KLABEL[L.k]?'<span class="kb">'+KLABEL[L.k]+'</span>':"";}
 function calendarView(P){
-  var legend='<div class="legend">'+S.units.map(function(u){return '<span class="u" style="--h:'+u.h+'"><span class="uchip">U'+esc(u.id)+'</span>'+esc(u.name)+'</span>';}).join("")+'</div>';
+  if(!P.days.length)return '<p class="lede">Set a first day and last instructional day under School days.</p>';
+  var legend='<div class="legend">'+S.units.map(function(u){return '<span class="u" style="--h:'+(+u.h||0)+'"><span class="uchip">U'+esc(u.id)+'</span>'+esc(u.name)+'</span>';}).join("")+'</div>';
   var first=toD(P.days[0].date),last=toD(P.end),out=[],t=todayS();
   for(var y=first.getUTCFullYear(),m=first.getUTCMonth();y<last.getUTCFullYear()||(y===last.getUTCFullYear()&&m<=last.getUTCMonth());m++){
     if(m>11){m=0;y++;}
@@ -256,50 +352,284 @@ function calendarView(P){
     flush();
     out.push('<section class="month"><h2 id="m-'+y+'-'+(m+1)+'">'+MONTHS[m]+' '+y+'</h2><div class="grid">'+cells.join("")+'</div></section>');
   }
-  return legend+'<div class="months">'+out.join("")+'</div>';
+  var lede=canEdit()?'<p class="lede">Drag a lesson onto another class day, and every lesson after it shifts to fit. Select any day for more options: mark a snow day, pin an event, add a note, insert a flex day, or move a lesson on a touchscreen.</p>':"";
+  return lede+legend+'<div class="months">'+out.join("")+'</div>';
 }
 function cell(it,ds,t){
-  var n=toD(ds).getUTCDate(),cls=(ds===t?" today":"")+(ds<t?" past":"");
-  if(!it||it.kind==="none")return '<div class="cell blank'+cls+'"><div class="cd"><span class="dn">'+n+'</span></div>'+(it&&it.note?'<span class="note">'+esc(it.note)+'</span>':"")+'</div>';
-  var note=it.note?'<span class="note">'+esc(it.note)+'</span>':"";
+  var n=toD(ds).getUTCDate(),cls=(ds===t?" today":"")+(ds<t&&!canEdit()?" past":"");
+  var note=it&&it.note?'<span class="note">'+esc(it.note)+'</span>':"";
+  if(!it||it.kind==="none")return '<div class="cell blank'+cls+'"><div class="cd"><span class="dn">'+n+'</span></div>'+note+'</div>';
+  var tag=canEdit()?"button":"div", attrs=canEdit()?' type="button" data-act="day" data-date="'+ds+'"':' data-date="'+ds+'"';
   if(it.kind==="lesson"){
     var L=it.L,u=unit(L.u);
-    return '<div class="cell k-lesson u is-'+esc(L.k)+cls+'" style="--h:'+u.h+'"><div class="cd"><span class="dn">'+n+'</span><span class="uchip">U'+esc(L.u)+'</span></div><div class="ct">'+(L.r?'<span class="ref">'+esc(shortRef(L.r))+'</span> ':"")+esc(L.t)+'</div>'+kindBadge(L)+note+'</div>';
+    return '<'+tag+attrs+' data-lid="'+esc(L.id)+'" class="cell k-lesson u is-'+esc(L.k)+cls+(moveId===L.id?" moving":"")+'" style="--h:'+(+u.h||0)+'" aria-label="'+esc(md(ds)+": Unit "+L.u+" "+(L.r?L.r+" ":"")+L.t)+'"><div class="cd"><span class="dn">'+n+'</span><span class="uchip">U'+esc(L.u)+'</span></div><div class="ct">'+(L.r?'<span class="ref">'+esc(shortRef(L.r))+'</span> ':"")+esc(L.t)+'</div>'+kindBadge(L)+note+'</'+tag+'>';
   }
-  return '<div class="cell k-'+it.kind+cls+'"><div class="cd"><span class="dn">'+n+'</span></div><div class="ct">'+esc(it.label)+'</div>'+note+'</div>';
+  return '<'+tag+attrs+' class="cell k-'+it.kind+cls+'"><div class="cd"><span class="dn">'+n+'</span></div><div class="ct">'+esc(it.label)+'</div>'+note+'</'+tag+'>';
 }
-function rangeTxt(r){return r.from?md(r.from)+(r.to&&r.to!==r.from?" – "+md(r.to):""):"";}
+function rangeTxt(r){return r.from?md(r.from)+(r.to&&r.to!==r.from?" – "+md(r.to):""):"not scheduled";}
 function byDayView(P){
   var R=runs(P),startOf={},t=todayS();R.forEach(function(r){startOf[r.start]=r;});
   var rows=[];
   P.days.forEach(function(it){
     if(it.kind==="none")return;
     var tc=it.date===t?" today":"";
-    if(it.kind==="lesson"&&startOf[it.idx]){var r=startOf[it.idx],u=unit(r.u);rows.push('<tr class="runhead u" style="--h:'+u.h+'"><td colspan="4">Unit '+esc(r.u)+': '+esc(u.name)+'<span class="meta mono">'+rangeTxt(r)+(r.test?" · test "+md(r.test):"")+'</span></td></tr>');}
+    if(it.kind==="lesson"&&startOf[it.idx]){var r=startOf[it.idx],u=unit(r.u);rows.push('<tr class="runhead u" style="--h:'+(+u.h||0)+'"><td colspan="4">Unit '+esc(r.u)+': '+esc(u.name)+'<span class="meta mono">'+rangeTxt(r)+(r.test?" · test "+md(r.test):"")+'</span></td></tr>');}
     var note=it.note?' <span class="mono" style="color:var(--warn)">('+esc(it.note)+')</span>':"";
-    if(it.kind==="lesson"){var L=it.L,u2=unit(L.u);rows.push('<tr class="u'+(L.k==="test"?" r-test":"")+tc+'" style="--h:'+u2.h+'"><td class="mono nowrap">'+dow(it.date)+'</td><td class="mono nowrap">'+md(it.date)+note+'</td><td class="pace">'+(L.r?'<b>'+esc(L.r)+':</b> ':"")+esc(L.t)+' '+kindBadge(L)+'</td><td><span class="uchip">U'+esc(L.u)+'</span></td></tr>');}
+    if(it.kind==="lesson"){var L=it.L,u2=unit(L.u);rows.push('<tr class="u'+(L.k==="test"?" r-test":"")+tc+'" style="--h:'+(+u2.h||0)+'"><td class="mono nowrap">'+dow(it.date)+'</td><td class="mono nowrap">'+md(it.date)+note+'</td><td class="pace">'+(L.r?'<b>'+esc(L.r)+':</b> ':"")+esc(L.t)+' '+kindBadge(L)+'</td><td><span class="uchip">U'+esc(L.u)+'</span></td></tr>');}
     else rows.push('<tr class="r-'+it.kind+tc+'"><td class="mono nowrap">'+dow(it.date)+'</td><td class="mono nowrap">'+md(it.date)+note+'</td><td colspan="2">'+esc(it.label)+'</td></tr>');
   });
-  var tools=teacher?'<div class="tools"><span class="sp"></span><button class="btn" type="button" data-act="copy">Copy as table</button></div>':"";
-  var over=teacher&&P.overflow.length?'<div class="overflowbox"><b>These lessons fall after '+md(S.lastDay)+':</b> '+P.overflow.map(function(L){return "Unit "+esc(L.u)+" "+esc(L.r?L.r+" ":"")+esc(L.t);}).join("; ")+'.</div>':"";
-  return tools+'<div class="tablebox"><table><thead><tr><th>Day</th><th>Date</th><th>Daily pacing</th><th>Unit</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div>'+over;
+  var tools=isTeacher()?'<div class="tools"><span class="sp"></span><button class="btn" type="button" data-act="copy">Copy as table</button></div>':"";
+  return tools+'<div class="tablebox"><table><thead><tr><th>Day</th><th>Date</th><th>Daily pacing</th><th>Unit</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div>'+overflowBox(P);
 }
-function toast(m){toastMsg=m;render();clearTimeout(toastT);toastT=setTimeout(function(){toastMsg="";render();},3200);}
-app.addEventListener("click",function(e){
-  var b=e.target.closest("[data-act]");if(!b)return;
-  if(b.dataset.act==="copy"){
-    var P=schedule(),lines=["Day\tDate\tDaily Pacing\tUnit"];
-    P.days.forEach(function(it){if(it.kind==="none")return;var n=it.note?" ("+it.note+")":"";
-      lines.push(dow(it.date)+"\t"+md(it.date)+n+"\t"+(it.kind==="lesson"?(it.L.r?it.L.r+": ":"")+it.L.t+"\t"+it.L.u:it.label+"\t"));});
-    try{navigator.clipboard.writeText(lines.join("\n")).then(function(){toast("Copied "+(lines.length-1)+" days.");},function(){toast("Copy was blocked. Select the table and copy it instead.");});}
-    catch(err){toast("Copy was blocked. Select the table and copy it instead.");}
+function overflowBox(P){
+  if(!isTeacher()||!P.overflow.length)return "";
+  return '<div class="overflowbox"><b>These lessons don\'t fit before '+md(S.lastDay)+':</b> '+P.overflow.map(function(L){return "Unit "+esc(L.u)+" "+esc(L.r?L.r+" ":"")+esc(L.t);}).join("; ")+'. Remove or combine days, or move the last instructional day.</div>';
+}
+function lessonsView(P){
+  var R=runs(P),rows=[],dis=canEdit()?"":" disabled";
+  var uopts=function(sel){return S.units.map(function(u){return '<option value="'+esc(u.id)+'"'+(u.id===sel?" selected":"")+'>U'+esc(u.id)+'</option>';}).join("");};
+  var kopts=function(sel){return KINDS.map(function(k){return '<option value="'+k[0]+'"'+(k[0]===sel?" selected":"")+'>'+k[1]+'</option>';}).join("");};
+  R.forEach(function(r,ri){
+    var u=unit(r.u);
+    rows.push('<tr class="runhead u" style="--h:'+(+u.h||0)+'"><td colspan="6">Unit '+esc(r.u)+': '+esc(u.name)+'<span class="meta mono">'+rangeTxt(r)+' · '+(r.end-r.start+1)+' days</span></td><td class="actions"><button class="icon" type="button" data-act="run-up" data-i="'+ri+'" aria-label="Move this unit block earlier"'+(ri===0?" disabled":dis)+'>↑</button><button class="icon" type="button" data-act="run-down" data-i="'+ri+'" aria-label="Move this unit block later"'+(ri===R.length-1?" disabled":dis)+'>↓</button></td></tr>');
+    for(var i=r.start;i<=r.end;i++){
+      var L=S.lessons[i],ds=P.lessonDate[L.id];
+      rows.push('<tr data-lid="'+esc(L.id)+'"><td>'+(canEdit()?'<span class="handle" data-drag-row="'+esc(L.id)+'" title="Drag to reorder" aria-hidden="true">⠿</span>':'')+'</td><td class="mono nowrap">'+(ds?dow(ds)+" "+md(ds):'<span style="color:var(--crit)">no day</span>')+'</td>'+
+        '<td><select id="u-'+L.id+'" data-f="lesson:'+L.id+':u" aria-label="Unit"'+dis+'>'+uopts(L.u)+'</select></td>'+
+        '<td><select id="k-'+L.id+'" data-f="lesson:'+L.id+':k" aria-label="Type"'+dis+'>'+kopts(L.k)+'</select></td>'+
+        '<td><input type="text" class="ref" id="r-'+L.id+'" data-f="lesson:'+L.id+':r" value="'+esc(L.r)+'" aria-label="Lesson number"'+dis+'></td>'+
+        '<td><input type="text" class="title" id="t-'+L.id+'" data-f="lesson:'+L.id+':t" value="'+esc(L.t)+'" aria-label="Title"'+dis+'></td>'+
+        '<td class="actions"><button class="icon" type="button" data-act="l-up" data-id="'+L.id+'" aria-label="Move up"'+(i===0?" disabled":dis)+'>↑</button><button class="icon" type="button" data-act="l-down" data-id="'+L.id+'" aria-label="Move down"'+(i===S.lessons.length-1?" disabled":dis)+'>↓</button><button class="icon" type="button" data-act="l-add" data-id="'+L.id+'" aria-label="Add a day after this one"'+dis+'>+</button><button class="icon" type="button" data-act="l-del" data-id="'+L.id+'" aria-label="Remove this day"'+dis+'>×</button></td></tr>');
+    }
+  });
+  return '<p class="lede">The order of instruction, one row per class day. Dates fill in on their own. Drag a row by its handle, or use the arrows. The arrows on a unit row move the whole block.</p>'+
+    '<div class="tablebox"><table><thead><tr><th></th><th>Date</th><th>Unit</th><th>Type</th><th>Lesson</th><th>Title</th><th></th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div>'+
+    '<div class="tools" style="margin-top:12px"><button class="btn" type="button" data-act="add-end"'+dis+'>Add a day at the end</button></div>'+overflowBox(P);
+}
+function schoolView(P){
+  var dis=canEdit()?"":" disabled";
+  var offRows=S.off.map(function(o,i){return '<div class="row off"><input type="date" id="of-'+i+'" data-f="off:'+i+':from" value="'+esc(o.from)+'" aria-label="From"'+dis+'><input type="date" id="ot-'+i+'" data-f="off:'+i+':to" value="'+esc(o.to)+'" aria-label="Through"'+dis+'><input type="text" id="ol-'+i+'" data-f="off:'+i+':label" value="'+esc(o.label)+'" aria-label="Reason"'+dis+'><button class="icon" type="button" data-act="off-del" data-i="'+i+'" aria-label="Remove"'+dis+'>×</button></div>';}).join("");
+  var dept=(server&&server.no_school||[]).map(function(n){return '<div class="ro"><span class="mono">'+dow(n.day)+' '+md(n.day)+'/'+n.day.slice(2,4)+'</span><span>'+esc(n.note||"No school")+'</span></div>';}).join("")||'<p style="margin:0">None right now.</p>';
+  var evRows=S.events.map(function(e,i){return '<div class="row ev"><input type="date" id="ed-'+i+'" data-f="ev:'+i+':date" value="'+esc(e.date)+'" aria-label="Date"'+dis+'><input type="text" id="el-'+i+'" data-f="ev:'+i+':label" value="'+esc(e.label)+'" aria-label="Event"'+dis+'><button class="icon" type="button" data-act="ev-del" data-i="'+i+'" aria-label="Remove"'+dis+'>×</button></div>';}).join("");
+  var ntRows=S.notes.map(function(n,i){return '<div class="row nt"><input type="date" id="nd-'+i+'" data-f="note:'+i+':date" value="'+esc(n.date)+'" aria-label="Date"'+dis+'><input type="text" id="nl-'+i+'" data-f="note:'+i+':text" value="'+esc(n.text)+'" aria-label="Note"'+dis+'><button class="icon" type="button" data-act="note-del" data-i="'+i+'" aria-label="Remove"'+dis+'>×</button></div>';}).join("");
+  var used={};S.lessons.forEach(function(l){used[l.u]=true;});
+  var unRows=S.units.map(function(u,i){return '<div class="row un u" style="--h:'+(+u.h||0)+'"><span class="uchip">U'+esc(u.id)+'</span><input type="text" id="un-'+i+'" data-f="unit:'+i+':name" value="'+esc(u.name)+'" aria-label="Unit '+esc(u.id)+' name"'+dis+'><input type="number" min="0" max="359" id="uh-'+i+'" data-f="unit:'+i+':h" value="'+(+u.h||0)+'" aria-label="Unit '+esc(u.id)+' color hue"'+dis+'><button class="icon" type="button" data-act="unit-del" data-i="'+i+'" aria-label="Remove unit '+esc(u.id)+'"'+(used[u.id]?" disabled title=\"Still has lessons\"":dis)+'>×</button></div>';}).join("");
+  return '<p class="lede">The school calendar the lessons flow around. Next year, change these dates and the lesson order stays the same.</p><div class="sections">'+
+    '<section class="panel"><h2>Semester</h2><p>Days after the last unit test, up to the last instructional day, use the leftover-day label.</p><div class="fieldgrid">'+
+      '<label>First day<input type="date" id="s-start" data-f="set:start" value="'+esc(S.start)+'"'+dis+'></label>'+
+      '<label>Last instructional day<input type="date" id="s-last" data-f="set:lastDay" value="'+esc(S.lastDay)+'"'+dis+'></label>'+
+      '<label style="grid-column:1/-1">Label for leftover days<input type="text" id="s-filler" data-f="set:filler" value="'+esc(S.filler)+'"'+dis+'></label></div></section>'+
+    '<section class="panel"><h2>Days with no school</h2><p>Holidays, breaks and snow days for this pacing guide. Lessons skip these.</p><div class="rows">'+offRows+'</div><div class="tools" style="margin:10px 0 0"><button class="btn" type="button" data-act="off-add"'+dis+'>Add a day off</button></div></section>'+
+    '<section class="panel"><h2>Department no-school days</h2><p>From the Admin tab in Math 1 EOC Review. Lessons skip these too. An admin changes them there.</p>'+dept+'</section>'+
+    '<section class="panel"><h2>Pinned events</h2><p>School is in session but class is taken: testing, ACT, midterms, pinned flex days. These stay on their date.</p><div class="rows">'+evRows+'</div><div class="tools" style="margin:10px 0 0"><button class="btn" type="button" data-act="ev-add"'+dis+'>Add an event</button></div></section>'+
+    '<section class="panel"><h2>Notes</h2><p>Shown on the day without moving anything, like early release.</p><div class="rows">'+ntRows+'</div><div class="tools" style="margin:10px 0 0"><button class="btn" type="button" data-act="note-add"'+dis+'>Add a note</button></div></section>'+
+    '<section class="panel"><h2>Units</h2><p>Names and colors (hue 0–359).</p><div class="rows">'+unRows+'</div><div class="tools" style="margin:10px 0 0"><button class="btn" type="button" data-act="unit-add"'+dis+'>Add a unit</button></div></section>'+
+  '</div>';
+}
+function historyView(){
+  if(offline)return '<p class="lede">History isn\'t available while the server can\'t be reached.</p>';
+  if(histErr)return '<p class="banner">'+esc(histErr)+'</p>';
+  if(!history){loadHistory();return '<p class="lede">Loading history…</p>';}
+  var rows=history.map(function(h,i){
+    var cur=server&&h.id===server.version;
+    return '<tr><td class="mono nowrap">#'+h.id+'</td><td class="nowrap">'+esc(fmtWhen(h.saved_at))+'</td><td>'+esc(h.saved_by||"")+'</td><td>'+esc(h.note||"")+'</td><td class="mono">'+h.lessons+'</td><td class="nowrap">'+
+      (cur?'<b>Current</b>':'<button class="btn'+(restoreArm===h.id?' danger':'')+'" type="button" data-act="restore" data-i="'+h.id+'"'+(dirty?' disabled title="Save or discard your changes first"':'')+'>'+(restoreArm===h.id?'Click again to restore':'Restore')+'</button>')+'</td></tr>';}).join("");
+  return '<p class="lede">Every save is kept. Restoring puts an earlier version back as the newest one, so nothing is lost.</p><div class="tablebox hist"><table><thead><tr><th>Version</th><th>Saved</th><th>By</th><th>Note</th><th>Days</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function loadHistory(){
+  if(!tok)return;
+  rpc("pace_history",{p_token:tok}).then(function(h){history=h;histErr="";render();}).catch(function(e){if(e.expired)return expired();histErr="Couldn't load history: "+e.message;render();});
+}
+function saveBar(){
+  if(!dirty)return "";
+  var can=canEdit()&&!newer;
+  var msg=!isTeacher()?"Sign in to save these changes.":offline?"Changes can't be saved while the server can't be reached.":saving?"Saving…":"You have unsaved changes.";
+  return '<div class="savebar"><div class="wrap"><span class="msg">'+msg+'</span>'+(can?'<input type="text" id="save-note" maxlength="200" placeholder="What changed? (optional)" value="'+esc(saveNote)+'" aria-label="Note about this change">':'')+
+    '<button class="btn" type="button" data-act="discard">Discard changes</button>'+(can?'<button class="btn primary" type="button" data-act="save"'+(saving?" disabled":"")+'>Save for everyone</button>':(!isTeacher()?'<button class="btn primary" type="button" data-act="login-open">Teacher sign in</button>':''))+'</div></div>';
+}
+function sheet(P){
+  if(sheetMode==="login"){
+    return '<div class="scrim" data-act="sheet-close"></div><form class="sheet" id="login-form" role="dialog" aria-modal="true" aria-labelledby="login-h"><h2 id="login-h">Teacher sign in</h2>'+
+      '<p style="margin:0;color:var(--muted);font-size:.88rem">Use the same email and password as the Math 1 EOC Review teacher dashboard.</p>'+
+      (loginErr?'<p class="err" role="alert">'+esc(loginErr)+'</p>':'')+
+      '<label>Email<input type="email" id="login-email" autocomplete="username" required></label><label>Password<input type="password" id="login-pw" autocomplete="current-password" required></label>'+
+      '<div class="tools" style="margin:0"><button class="btn primary" type="submit">Sign in</button><button class="btn" type="button" data-act="sheet-close">Cancel</button></div></form>';
   }
+  if(!openDay)return "";
+  var it=P.byDate[openDay]||{kind:"none"},now="",opts=[];
+  if(it.kind==="lesson")now="Unit "+esc(it.L.u)+" · "+(it.L.r?esc(it.L.r)+": ":"")+esc(it.L.t);
+  else if(it.kind==="filler"||it.kind==="event"||it.kind==="off")now=esc(it.label);
+  else now="No class scheduled";
+  var offIdx=S.off.findIndex(function(o){return o.from<=openDay&&(o.to||o.from)>=openDay;});
+  var deptOff=(server&&server.no_school||[]).some(function(n){return n.day===openDay;});
+  var evIdx=S.events.findIndex(function(e){return e.date===openDay;});
+  var ntIdx=S.notes.findIndex(function(n){return n.date===openDay;});
+  if(it.kind==="lesson")opts.push('<button class="btn" type="button" data-act="sheet-move">Move this lesson<span>Then choose the day it should go to. Lessons in between shift to fit.</span></button>');
+  if(offIdx>=0)opts.push('<button class="btn" type="button" data-act="sheet-rmoff" data-i="'+offIdx+'">Remove "'+esc(S.off[offIdx].label)+'"<span>'+(S.off[offIdx].from===(S.off[offIdx].to||S.off[offIdx].from)?"Lessons move back one day.":"Removes the whole range "+md(S.off[offIdx].from)+" – "+md(S.off[offIdx].to)+".")+'</span></button>');
+  else if(deptOff)opts.push('<p style="margin:0;color:var(--muted);font-size:.85rem">This day is on the department no-school list. An admin can change it in Math 1 EOC Review.</p>');
+  if(evIdx>=0)opts.push('<button class="btn" type="button" data-act="sheet-rmev" data-i="'+evIdx+'">Remove "'+esc(S.events[evIdx].label)+'"<span>This day becomes a lesson day again.</span></button>');
+  if(offIdx<0&&evIdx<0&&!deptOff){
+    opts.push('<button class="btn" type="button" data-act="sheet-off">Mark as no school<span>Snow day or closure. Every lesson from here on moves one day later.</span></button>');
+    opts.push('<button class="btn" type="button" data-act="sheet-event">Pin an event here<span>Testing, assembly, pinned flex day. Lessons from here on move one day later.</span></button>');
+    if(it.kind==="lesson")opts.push('<button class="btn" type="button" data-act="sheet-flex">Insert a flex day before this lesson<span>Adds a Unit '+esc(it.L.u)+' flex day to the lesson order.</span></button>');
+  }
+  opts.push('<button class="btn" type="button" data-act="sheet-note">'+(ntIdx>=0?"Replace the note":"Add a note")+'<span>Shows on the day without moving anything (for example, early release).</span></button>');
+  if(ntIdx>=0)opts.push('<button class="btn" type="button" data-act="sheet-rmnote" data-i="'+ntIdx+'">Remove note "'+esc(S.notes[ntIdx].text)+'"</button>');
+  return '<div class="scrim" data-act="sheet-close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h"><h2 id="sheet-h">'+dow(openDay)+' '+md(openDay)+'</h2><div class="now">'+now+'</div>'+
+    '<label>Label for a new day off, event or note<input type="text" id="sheet-label" placeholder="e.g. Snow day"></label><div class="opts">'+opts.join("")+'</div><div><button class="btn" type="button" data-act="sheet-close">Close</button></div></div>';
+}
+
+/* ---------- interaction ---------- */
+function commit(){dirty=JSON.stringify(S)!==JSON.stringify(saved);rerender();}
+function rerender(){setTimeout(function(){var a=document.activeElement,id=a&&a.id;var y=window.scrollY;render();if(id){var el=document.getElementById(id);if(el&&el.focus)el.focus({preventScroll:true});}window.scrollTo(0,y);},0);}
+function toast(m){toastMsg=m;clearTimeout(toastT);toastT=setTimeout(function(){toastMsg="";render();},3400);rerender();}
+function sheetLabel(def){var el=document.getElementById("sheet-label");var v=el&&el.value.trim();return v||def;}
+function byDate(a,b){return (a.date||a.from)<(b.date||b.from)?-1:1;}
+
+app.addEventListener("input",function(e){if(e.target.id==="save-note")saveNote=e.target.value;});
+app.addEventListener("change",function(e){
+  var f=e.target.dataset&&e.target.dataset.f;if(!f||!canEdit())return;
+  var p=f.split(":"),v=e.target.value;
+  if(p[0]==="lesson"){var i=idxOf(p[1]);if(i>=0)S.lessons[i][p[2]]=v;}
+  else if(p[0]==="set")S[p[1]]=v;
+  else if(p[0]==="off")S.off[+p[1]][p[2]]=v;
+  else if(p[0]==="ev")S.events[+p[1]][p[2]]=v;
+  else if(p[0]==="note")S.notes[+p[1]][p[2]]=v;
+  else if(p[0]==="unit")S.units[+p[1]][p[2]]=p[2]==="h"?Math.max(0,Math.min(359,+v||0)):v;
+  if(p[0]==="off"&&p[2]==="from"){var o=S.off[+p[1]];if(!o.to||o.to<o.from)o.to=o.from;}
+  if(p[0]==="ev")S.events.sort(byDate);
+  commit();
 });
-window.addEventListener("hashchange",function(){view=fromHash();render();});
-render();load();
-/* jump to the current month on first load */
-var jumped=false;var obs=new MutationObserver(function(){if(jumped||!S||view!=="calendar")return;jumped=true;var t=new Date();var el=document.getElementById("m-"+t.getFullYear()+"-"+(t.getMonth()+1));if(el)el.scrollIntoView();});
-obs.observe(app,{childList:true});
+app.addEventListener("submit",function(e){
+  if(e.target.id!=="login-form")return;e.preventDefault();
+  var em=document.getElementById("login-email").value,pw=document.getElementById("login-pw").value;
+  loginErr="";
+  rpc("t_login",{p_email:em,p_password:pw}).then(function(r){tok=r.token;store.set("pace_tok",tok);return rpc("pace_me",{p_token:tok});})
+    .then(function(m){me=m;sheetMode=null;history=null;render();toast("Signed in as "+m.name+".");})
+    .catch(function(err){loginErr=err.message;render();var x=document.getElementById("login-email");if(x){x.value=em;document.getElementById("login-pw").focus();}});
+});
+var suppressClick=false;
+app.addEventListener("click",function(e){
+  if(suppressClick){suppressClick=false;e.preventDefault();return;}
+  var b=e.target.closest("[data-act]");if(!b||b.disabled)return;
+  var a=b.dataset.act,i=+b.dataset.i,id=b.dataset.id,k;
+  switch(a){
+    case "login-open":sheetMode="login";loginErr="";render();var le=document.getElementById("login-email");if(le)le.focus();return;
+    case "logout":if(tok)rpc("t_logout",{p_token:tok}).catch(function(){});tok=null;me=null;store.del("pace_tok");history=null;render();return;
+    case "day":
+      if(!canEdit())return;
+      if(moveId){var msg=dropOnDay(moveId,b.dataset.date);if(msg)toast(msg);else moveId=null;render();return;}
+      openDay=b.dataset.date;render();return;
+    case "sheet-close":openDay=null;sheetMode=null;render();return;
+    case "move-cancel":moveId=null;render();return;
+    case "sheet-move":var it0=schedule().byDate[openDay];if(it0&&it0.L)moveId=it0.L.id;openDay=null;render();return;
+    case "sheet-off":S.off.push({from:openDay,to:openDay,label:sheetLabel("No school")});S.off.sort(byDate);openDay=null;break;
+    case "sheet-event":S.events.push({date:openDay,label:sheetLabel("Event")});S.events.sort(byDate);openDay=null;break;
+    case "sheet-note":S.notes=S.notes.filter(function(n){return n.date!==openDay;});S.notes.push({date:openDay,text:sheetLabel("Note")});S.notes.sort(byDate);openDay=null;break;
+    case "sheet-flex":var it=schedule().byDate[openDay];if(it&&it.kind==="lesson")S.lessons.splice(it.idx,0,{id:rid(),u:it.L.u,k:"flex",r:"",t:"Flex Day"});openDay=null;break;
+    case "sheet-rmoff":S.off.splice(i,1);openDay=null;break;
+    case "sheet-rmev":S.events.splice(i,1);openDay=null;break;
+    case "sheet-rmnote":S.notes.splice(i,1);openDay=null;break;
+    case "l-up":k=idxOf(id);if(k>0){var t=S.lessons[k];S.lessons[k]=S.lessons[k-1];S.lessons[k-1]=t;}break;
+    case "l-down":k=idxOf(id);if(k>=0&&k<S.lessons.length-1){var t2=S.lessons[k];S.lessons[k]=S.lessons[k+1];S.lessons[k+1]=t2;}break;
+    case "l-add":k=idxOf(id);S.lessons.splice(k+1,0,{id:rid(),u:S.lessons[k].u,k:"lesson",r:"",t:"New lesson"});break;
+    case "l-del":k=idxOf(id);if(k>=0)S.lessons.splice(k,1);break;
+    case "add-end":var lu=S.lessons.length?S.lessons[S.lessons.length-1].u:(S.units[0]?S.units[0].id:"1");S.lessons.push({id:rid(),u:lu,k:"lesson",r:"",t:"New lesson"});break;
+    case "run-up":case "run-down":
+      var R=runs(schedule()),j=a==="run-up"?i-1:i+1;if(j<0||j>=R.length)return;
+      var A=R[Math.min(i,j)],B=R[Math.max(i,j)];
+      var blockA=S.lessons.slice(A.start,A.end+1),blockB=S.lessons.slice(B.start,B.end+1);
+      S.lessons.splice.apply(S.lessons,[A.start,blockA.length+blockB.length].concat(blockB,blockA));break;
+    case "off-add":S.off.push({from:S.start,to:S.start,label:"No school"});break;
+    case "off-del":S.off.splice(i,1);break;
+    case "ev-add":S.events.push({date:S.start,label:"Event"});break;
+    case "ev-del":S.events.splice(i,1);break;
+    case "note-add":S.notes.push({date:S.start,text:"Early release"});break;
+    case "note-del":S.notes.splice(i,1);break;
+    case "unit-add":var maxId=S.units.reduce(function(m,u){return Math.max(m,+u.id||0);},0);S.units.push({id:String(maxId+1),name:"New unit",h:(maxId*47)%360});break;
+    case "unit-del":S.units.splice(i,1);break;
+    case "discard":S=clone(saved);dirty=false;moveId=null;saveNote="";render();return;
+    case "save":save();return;
+    case "load-newer":var nd=newer.data;newer=null;dirty=false;server={version:nd.version,saved_at:nd.saved_at,saved_by:nd.saved_by,no_school:nd.no_school||[]};saved=normalize(nd.plan);S=clone(saved);history=null;render();return;
+    case "restore":
+      if(restoreArm!==i){restoreArm=i;render();return;}
+      restoreArm=null;
+      rpc("pace_restore",{p_token:tok,p_version:i,p_base:server.version}).then(function(){history=null;return loadPlan(false);}).then(function(){toast("Restored version "+i+".");})
+        .catch(function(err){if(err.expired)return expired();toast(err.newer?"Someone saved a newer version. Reload the page and try again.":err.message);});
+      return;
+    case "copy":copyTable();return;
+    default:return;
+  }
+  commit();
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(openDay||sheetMode){openDay=null;sheetMode=null;render();}else if(moveId){moveId=null;render();}}});
+window.addEventListener("hashchange",function(){view=fromHash();openDay=null;render();window.scrollTo(0,0);});
+
+/* ---------- drag and drop (mouse and pen; touch uses "Move this lesson") ---------- */
+var drag=null;
+app.addEventListener("pointerdown",function(e){
+  if(!canEdit()||e.button!==0||e.pointerType==="touch")return;
+  var cellEl=e.target.closest("button.cell.k-lesson"),handle=e.target.closest("[data-drag-row]");
+  if(!cellEl&&!handle)return;
+  drag={id:cellEl?cellEl.dataset.lid:handle.dataset.dragRow,mode:cellEl?"cal":"row",x:e.clientX,y:e.clientY,on:false,src:cellEl||handle.closest("tr"),ghost:null,target:null};
+  if(handle)e.preventDefault();
+});
+window.addEventListener("pointermove",function(e){
+  if(!drag)return;
+  if(!drag.on){
+    if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)<6)return;
+    drag.on=true;var L=S.lessons[idxOf(drag.id)];
+    drag.ghost=document.createElement("div");drag.ghost.className="ghost";drag.ghost.textContent=(L.r?shortRef(L.r)+" ":"")+L.t;document.body.appendChild(drag.ghost);
+    drag.src.classList.add("dragging");document.body.style.cursor="grabbing";
+  }
+  drag.ghost.style.left=e.clientX+"px";drag.ghost.style.top=e.clientY+"px";
+  var el=document.elementFromPoint(e.clientX,e.clientY),tgt=null,ok=false;
+  if(drag.mode==="cal"){tgt=el&&el.closest(".cell[data-date]");if(tgt){var it=schedule().byDate[tgt.dataset.date];ok=!!it&&(it.kind==="lesson"||it.kind==="filler");}}
+  else{tgt=el&&el.closest("tr[data-lid]");ok=!!tgt;}
+  if(drag.target&&drag.target!==tgt)drag.target.classList.remove("drop-ok","drop-no");
+  drag.target=tgt;if(tgt){tgt.classList.add(ok?"drop-ok":"drop-no");tgt.classList.remove(ok?"drop-no":"drop-ok");}
+  var edge=60;if(e.clientY<edge+120)window.scrollBy(0,-12);else if(e.clientY>window.innerHeight-edge)window.scrollBy(0,12);
+});
+window.addEventListener("pointerup",function(e){
+  if(!drag)return;var d=drag;drag=null;
+  if(!d.on)return;
+  suppressClick=true;setTimeout(function(){suppressClick=false;},0);
+  if(d.ghost)d.ghost.remove();document.body.style.cursor="";
+  if(d.target){
+    if(d.mode==="cal"){var msg=dropOnDay(d.id,d.target.dataset.date);if(msg)toast(msg);}
+    else if(d.target.dataset.lid!==d.id){moveLesson(d.id,d.target.dataset.lid);commit();}
+  }
+  render();
+});
+window.addEventListener("pointercancel",function(){if(drag&&drag.ghost)drag.ghost.remove();drag=null;document.body.style.cursor="";render();});
+
+function copyTable(){
+  var P=schedule(),lines=["Day\tDate\tDaily Pacing\tUnit"];
+  P.days.forEach(function(it){if(it.kind==="none")return;var n=it.note?" ("+it.note+")":"";
+    lines.push(dow(it.date)+"\t"+md(it.date)+n+"\t"+(it.kind==="lesson"?(it.L.r?it.L.r+": ":"")+it.L.t+"\t"+it.L.u:it.label+"\t"));});
+  try{navigator.clipboard.writeText(lines.join("\n")).then(function(){toast("Copied "+(lines.length-1)+" days. Paste into a Doc or Sheet.");},function(){toast("Copy was blocked. Select the table and copy it instead.");});}
+  catch(err){toast("Copy was blocked. Select the table and copy it instead.");}
+}
+
+/* ---------- saving ---------- */
+function save(){
+  if(!canEdit()||saving)return;
+  saving=true;render();
+  rpc("pace_save",{p_token:tok,p_plan:S,p_base:server.version,p_note:saveNote}).then(function(r){
+    saving=false;server.version=r.version;server.saved_at=r.saved_at;server.saved_by=r.saved_by;saved=clone(S);dirty=false;saveNote="";history=null;moveId=null;
+    toast("Saved. Everyone now sees this version.");
+  }).catch(function(err){
+    saving=false;
+    if(err.expired)return expired();
+    if(err.newer){rpc("pace_plan").then(function(d){newer={version:d.version,by:d.saved_by,at:d.saved_at,data:d};render();});toast("Someone saved a newer version while you were editing.");return;}
+    toast("Couldn't save: "+err.message);render();
+  });
+}
+
+render();
+Promise.all([loadPlan(true),checkLogin()]).then(function(){render();});
+setInterval(function(){if(!offline&&!saving)loadPlan(false);},60000);
+window.addEventListener("beforeunload",function(e){if(dirty){e.preventDefault();e.returnValue="";}});
 })();
 </script>
 </body>
